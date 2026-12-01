@@ -174,6 +174,23 @@ a { color: inherit; }
 .mark { background: linear-gradient(transparent 62%, rgba(245, 158, 11, .6) 62% 92%, transparent 92%); padding: 0 .08em; }
 .hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 26px; margin-top: 34px; }
 
+/* Hero typography: railroad poster slab, boxcar stencil, timetable slab */
+.hero h1 {
+  font-family: "Alfa Slab One", "Rockwell", "Zilla Slab", Georgia, serif;
+  font-weight: 400; letter-spacing: 0; line-height: 1.08; text-transform: none;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, .55);
+}
+.hero .mark { background: linear-gradient(transparent 66%, rgba(220, 38, 38, .38) 66% 90%, transparent 90%); }
+.hero .lede { font-family: "Zilla Slab", Rockwell, Georgia, serif; font-weight: 500; font-size: clamp(1.2rem, 1.9vw, 1.5rem); line-height: 1.45; }
+.hero .eyebrow {
+  font-family: "Stardos Stencil", "Special Elite", Impact, sans-serif; font-weight: 700;
+  font-size: .95rem; letter-spacing: .22em; color: var(--ink);
+  padding: .65em 1.1em; background: #fff; border: 2px solid var(--ink); border-radius: 4px;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--brass), 0 6px 14px -6px rgba(15, 23, 42, .4);
+}
+.hero .eyebrow::before { display: none; }
+.hero .link-arrow { font-family: "Zilla Slab", Rockwell, Georgia, serif; font-weight: 600; font-size: 1.2rem; }
+
 .hero__clouds { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .cloud {
   position: absolute; left: 0; fill: #fff; opacity: .92; will-change: transform;
