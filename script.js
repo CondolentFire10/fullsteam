@@ -402,17 +402,14 @@
     for (let i = 0, n = 1 + rand(1, 2); i < n; i++) addCar(i === 0 ? 0 : pickVariant(), fillerPlate());
 
     PROJECTS.forEach((p, idx) => {
-      const plate = p.url
-        ? { top: '', main: p.title.toUpperCase(), no: '' }
-        : { top: 'ARRIVING SOON', main: p.title.toUpperCase().replace('PERSONAL ', ''), no: 'FULLSTEAM · ' + p.short },
-      entry = null;
-      void plate;
-      entry = addCar(idx % 2 ? 2 : 0, p.url ? null : {
+      // cars with a live URL get an embed; the others get an "arriving soon" plate
+      const plate = p.url ? null : {
         top: 'ARRIVING SOON',
         main: p.title.toUpperCase(),
         no: 'FULLSTEAM',
         mainSize: p.title.length > 22 ? 150 : 190,
-      }, p);
+      };
+      const entry = addCar(idx % 2 ? 2 : 0, plate, p);
       stops.push({ x: entry.x + RIG.car.panel.x + RIG.car.panel.w / 2, project: p, car: entry });
       // one or two plain cars before the next portfolio car (and one at the very end)
       const gap = idx === sitesTotal - 1 ? 1 : rand(1, 2);
