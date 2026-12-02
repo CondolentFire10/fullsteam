@@ -7,52 +7,23 @@
   <meta name="description" content="Fullsteam designs, builds, hosts, and maintains fast, modern custom websites for growing businesses. Zero bloated templates. Zero tech headaches.">
   <meta name="theme-color" content="#38BDF8">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23DC2626'/%3E%3Cpath d='M6 21c0-6 5-10 11-10h9v10z' fill='%23fff'/%3E%3C/svg%3E">
-
-  <!-- Fonts: swap Plus Jakarta Sans for Space Grotesk if you prefer (update --font-head in styles.css) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&amp;family=Stardos+Stencil:wght@700&amp;family=Zilla+Slab:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
-
-  <!-- Scopes the scroll-reveal "hidden" state to JS-enabled browsers only -->
   <script>document.documentElement.classList.add('js');</script>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="rig.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <!-- =====================================================================
-       SHARED SVG DEFS (gradients, clip paths, logo mark, cloud shape)
-       Rendered once, referenced everywhere with <use> / url(#id)
-       ===================================================================== -->
   <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="gSilver" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#FFFFFF"/>
-        <stop offset=".45" stop-color="#E2E8F0"/>
-        <stop offset="1" stop-color="#B6C2D1"/>
-      </linearGradient>
-      <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#94A3B8"/>
-        <stop offset="1" stop-color="#475569"/>
-      </linearGradient>
-      <radialGradient id="gWheel" cx=".4" cy=".35" r=".8">
-        <stop offset="0" stop-color="#F8FAFC"/>
-        <stop offset="1" stop-color="#94A3B8"/>
-      </radialGradient>
-      <clipPath id="clipLoco">
-        <path d="M8 124 C6 92 22 66 56 50 C84 37 112 33 142 33 L318 33 Q344 33 346 60 L348 124 Z"/>
-      </clipPath>
-    </defs>
-
-    <!-- Brand mark: speed lines + locomotive nose -->
     <symbol id="logo-mark" viewBox="0 0 44 28">
       <path d="M1 9h11M3 14.5h9M0 20h12" stroke="#D97706" stroke-width="2.4" stroke-linecap="round" fill="none"/>
       <path d="M15 25C15 13 23 4 33 4h9v21z" fill="#DC2626"/>
       <path d="M30 9h8v8H27c0-4 1-6 3-8z" fill="#F0F9FF"/>
     </symbol>
-
-    <!-- Soft cloud (filled via CSS) -->
     <symbol id="cloud" viewBox="0 0 200 80">
       <circle cx="58" cy="46" r="22"/><circle cx="88" cy="34" r="28"/>
       <circle cx="126" cy="42" r="24"/><circle cx="154" cy="52" r="18"/>
@@ -60,55 +31,6 @@
     </symbol>
   </svg>
 
-  <!-- Streamlined locomotive. JS clones this into every [data-loco] slot. -->
-  <template id="tpl-loco">
-    <svg class="loco" viewBox="0 0 360 160" width="320" height="142" aria-hidden="true" focusable="false">
-      <!-- underframe + coupler -->
-      <rect x="22" y="122" width="326" height="10" rx="2" fill="url(#gSteel)"/>
-      <rect x="348" y="124" width="12" height="6" rx="2" fill="#64748B"/>
-      <!-- body -->
-      <path d="M8 124 C6 92 22 66 56 50 C84 37 112 33 142 33 L318 33 Q344 33 346 60 L348 124 Z" fill="url(#gSilver)" stroke="#94A3B8" stroke-width="1.5"/>
-      <g clip-path="url(#clipLoco)">
-        <rect x="0" y="33" width="360" height="12" fill="#fff" opacity=".6"/>
-        <rect x="0" y="90" width="360" height="3" fill="#D97706"/>
-        <rect x="0" y="94" width="360" height="13" fill="#DC2626"/>
-        <rect x="0" y="108" width="360" height="2" fill="#F59E0B"/>
-      </g>
-      <!-- roof fairing -->
-      <path d="M120 33 C130 22 150 18 176 18 L270 18 C292 18 300 26 304 33 Z" fill="url(#gSilver)" stroke="#94A3B8" stroke-width="1.5"/>
-      <!-- windscreen + side windows -->
-      <path d="M66 58 C84 49 100 47 118 47 L118 72 L52 72 C54 66 58 62 66 58 Z" fill="#BAE6FD" stroke="#64748B" stroke-width="1.5"/>
-      <g fill="#BAE6FD" stroke="#64748B" stroke-width="1.5">
-        <rect x="136" y="50" width="22" height="20" rx="3"/><rect x="166" y="50" width="22" height="20" rx="3"/>
-        <rect x="196" y="50" width="22" height="20" rx="3"/><rect x="226" y="50" width="22" height="20" rx="3"/>
-        <rect x="256" y="50" width="22" height="20" rx="3"/><rect x="292" y="50" width="26" height="20" rx="3"/>
-      </g>
-      <text x="150" y="104.5" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="9.5" font-weight="800" letter-spacing="3" fill="#fff">FULLSTEAM</text>
-      <!-- headlight -->
-      <circle cx="27" cy="82" r="6.5" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
-      <!-- drive wheels: .wheel spins while the train is moving -->
-      <g transform="translate(70 142)"><g class="wheel"><circle r="16" fill="url(#gWheel)" stroke="#334155" stroke-width="2.5"/><path d="M0 0V-14M0 0L13.3-4.3M0 0L8.2 11.3M0 0L-8.2 11.3M0 0L-13.3-4.3" stroke="#475569" stroke-width="1.6"/><circle cy="-9" r="3" fill="#D97706"/><circle r="3.5" fill="#334155"/></g></g>
-      <g transform="translate(160 142)"><g class="wheel"><circle r="16" fill="url(#gWheel)" stroke="#334155" stroke-width="2.5"/><path d="M0 0V-14M0 0L13.3-4.3M0 0L8.2 11.3M0 0L-8.2 11.3M0 0L-13.3-4.3" stroke="#475569" stroke-width="1.6"/><circle cy="-9" r="3" fill="#D97706"/><circle r="3.5" fill="#334155"/></g></g>
-      <g transform="translate(250 142)"><g class="wheel"><circle r="16" fill="url(#gWheel)" stroke="#334155" stroke-width="2.5"/><path d="M0 0V-14M0 0L13.3-4.3M0 0L8.2 11.3M0 0L-8.2 11.3M0 0L-13.3-4.3" stroke="#475569" stroke-width="1.6"/><circle cy="-9" r="3" fill="#D97706"/><circle r="3.5" fill="#334155"/></g></g>
-    </svg>
-  </template>
-
-  <!-- Showcase-car chassis + wheels. JS clones this into every [data-chassis] slot. -->
-  <template id="tpl-chassis">
-    <svg viewBox="0 0 560 40" width="560" height="40" aria-hidden="true" focusable="false">
-      <rect x="0" y="0" width="560" height="10" rx="3" fill="url(#gSteel)"/>
-      <rect x="70" y="10" width="100" height="6" fill="#475569"/>
-      <rect x="390" y="10" width="100" height="6" fill="#475569"/>
-      <g transform="translate(90 24)"><g class="wheel"><circle r="16" fill="url(#gWheel)" stroke="#334155" stroke-width="2.5"/><path d="M0 0V-14M0 0L13.3-4.3M0 0L8.2 11.3M0 0L-8.2 11.3M0 0L-13.3-4.3" stroke="#475569" stroke-width="1.6"/><circle cy="-9" r="3" fill="#D97706"/><circle r="3.5" fill="#334155"/></g></g>
-      <g transform="translate(150 24)"><g class="wheel"><circle r="16" fill="url(#gWheel)" stroke="#334155" stroke-width="2.5"/><path d="M0 0V-14M0 0L13.3-4.3M0 0L8.2 11.3M0 0L-8.2 11.3M0 0L-13.3-4.3" stroke="#475569" stroke-width="1.6"/><circle cy="-9" r="3" fill="#D97706"/><circle r="3.5" fill="#334155"/></g></g>
-      <g transform="translate(410 24)"><g class="wheel"><circle r="16" fill="url(#gWheel)" stroke="#334155" stroke-width="2.5"/><path d="M0 0V-14M0 0L13.3-4.3M0 0L8.2 11.3M0 0L-8.2 11.3M0 0L-13.3-4.3" stroke="#475569" stroke-width="1.6"/><circle cy="-9" r="3" fill="#D97706"/><circle r="3.5" fill="#334155"/></g></g>
-      <g transform="translate(470 24)"><g class="wheel"><circle r="16" fill="url(#gWheel)" stroke="#334155" stroke-width="2.5"/><path d="M0 0V-14M0 0L13.3-4.3M0 0L8.2 11.3M0 0L-8.2 11.3M0 0L-13.3-4.3" stroke="#475569" stroke-width="1.6"/><circle cy="-9" r="3" fill="#D97706"/><circle r="3.5" fill="#334155"/></g></g>
-    </svg>
-  </template>
-
-  <!-- =====================================================================
-       HEADER
-       ===================================================================== -->
   <header class="site-header" id="site-header">
     <div class="wrap header__inner">
       <a class="brand" href="#top" aria-label="Fullsteam — back to top">
@@ -124,10 +46,6 @@
   </header>
 
   <main id="main">
-
-    <!-- =================================================================
-         SECTION 1 — DAYLIGHT SKY HERO
-         ================================================================= -->
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero__clouds" aria-hidden="true">
         <svg class="cloud cloud--1" viewBox="0 0 200 80"><use href="#cloud"/></svg>
@@ -136,7 +54,6 @@
         <svg class="cloud cloud--4" viewBox="0 0 200 80"><use href="#cloud"/></svg>
         <svg class="cloud cloud--5" viewBox="0 0 200 80"><use href="#cloud"/></svg>
       </div>
-
       <div class="wrap hero__content">
         <p class="eyebrow">Custom Web Design &amp; Management</p>
         <h1 id="hero-title">Custom websites <span class="mark">built from scratch</span>—and managed so you don’t have to.</h1>
@@ -146,8 +63,6 @@
           <a class="link-arrow" href="#our-work">See Our Work <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-
-      <!-- Distant ridge with a small train crossing (decorative) -->
       <div class="hero__horizon" aria-hidden="true">
         <svg class="hills" viewBox="0 0 1440 160" preserveAspectRatio="none" focusable="false">
           <path d="M0 90 C160 40 300 70 460 56 C640 40 760 96 960 70 C1140 46 1280 66 1440 40 L1440 160 L0 160Z" fill="#CFE8F6" opacity=".85"/>
@@ -155,19 +70,12 @@
           <path d="M0 142 C240 120 420 144 700 132 C960 120 1180 146 1440 128 L1440 160 L0 160Z" fill="#E8F3EC"/>
         </svg>
         <div class="hero__rail"></div>
-        <div class="hero__train">
-          <div class="hero__loco" data-loco></div>
-          <div class="mini-car"></div><div class="mini-car"></div><div class="mini-car"></div>
-        </div>
+        <div class="hero__train" id="hero-train"></div>
       </div>
     </section>
 
-    <!-- =================================================================
-         SECTION 2 — STATION PLATFORM & DEPARTURE BOARD ("The Setup")
-         ================================================================= -->
     <section class="platform" id="how-it-works" aria-labelledby="board-title">
       <div class="platform__canopy" aria-hidden="true"></div>
-
       <div class="wrap platform__inner">
         <div class="board reveal">
           <div class="board__face">
@@ -178,259 +86,28 @@
                 <time class="board__clock" id="board-clock" datetime="">--:--</time>
               </div>
             </div>
-
-            <div class="board__cols" aria-hidden="true">
-              <span>TRACK</span><span>SERVICE</span><span>STATUS</span>
-            </div>
-
+            <div class="board__cols" aria-hidden="true"><span>TRACK</span><span>SERVICE</span><span>STATUS</span></div>
             <ol class="board__rows">
-              <li class="row">
-                <span class="badge">TRACK 01</span>
-                <div class="row__body">
-                  <h3>CUSTOM BUILD FROM SCRATCH</h3>
-                  <p>Every site is hand-coded for speed, mobile responsiveness, and clean SEO—no slow, bloated page builders.</p>
-                </div>
-                <span class="status status--live">NOW BOARDING</span>
-              </li>
-              <li class="row">
-                <span class="badge">TRACK 02</span>
-                <div class="row__body">
-                  <h3>FAST TURNAROUND &amp; REVIEW</h3>
-                  <p>You see progress quickly, request revisions directly, and launch with zero technical friction.</p>
-                </div>
-                <span class="status">ON TIME</span>
-              </li>
-              <li class="row">
-                <span class="badge">TRACK 03</span>
-                <div class="row__body">
-                  <h3>FULL ONGOING MANAGEMENT</h3>
-                  <p>Hosting, SSL security, uptime monitoring, and content updates are all handled for you every month.</p>
-                </div>
-                <span class="status">EVERY MONTH</span>
-              </li>
+              <li class="row"><span class="badge">TRACK 01</span><div class="row__body"><h3>CUSTOM BUILD FROM SCRATCH</h3><p>Every site is hand-coded for speed, mobile responsiveness, and clean SEO—no slow, bloated page builders.</p></div><span class="status status--live">NOW BOARDING</span></li>
+              <li class="row"><span class="badge">TRACK 02</span><div class="row__body"><h3>FAST TURNAROUND &amp; REVIEW</h3><p>You see progress quickly, request revisions directly, and launch with zero technical friction.</p></div><span class="status">ON TIME</span></li>
+              <li class="row"><span class="badge">TRACK 03</span><div class="row__body"><h3>FULL ONGOING MANAGEMENT</h3><p>Hosting, SSL security, uptime monitoring, and content updates are all handled for you every month.</p></div><span class="status">EVERY MONTH</span></li>
             </ol>
           </div>
         </div>
       </div>
-
       <div class="platform__edge" aria-hidden="true"></div>
     </section>
 
-    <!-- =================================================================
-         SECTION 3 — MAINLINE TRACK & INTERACTIVE TRAIN PORTFOLIO
-         ================================================================= -->
     <section class="line" id="our-work" aria-labelledby="work-title">
       <div class="wrap line__head reveal">
         <p class="eyebrow eyebrow--center">Our Work</p>
-        <h2 class="section-title" id="work-title">Four trains. Four very different destinations.</h2>
-        <p class="lede lede--sm">Ride through a few of the sites we’ve built. Tap Next, swipe, or use your arrow keys.</p>
+        <h2 class="section-title" id="work-title">One engine. Four very different destinations.</h2>
+        <p class="lede lede--sm">Ride the freight line past a few of the sites we’ve built. Tap Next, swipe, or use your arrow keys, and click a site to open it full screen.</p>
       </div>
 
       <div class="stage" id="stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Featured website projects">
-        <!-- scenery -->
-        <div class="stage__clouds" aria-hidden="true">
-          <svg class="cloud cloud--s1" viewBox="0 0 200 80"><use href="#cloud"/></svg>
-          <svg class="cloud cloud--s2" viewBox="0 0 200 80"><use href="#cloud"/></svg>
-        </div>
-        <svg class="stage__hills" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path d="M0 60 C180 14 340 50 520 36 C720 20 880 74 1080 48 C1240 28 1340 40 1440 20 L1440 120 L0 120Z" fill="#BFE3F5"/>
-          <path d="M0 92 C220 60 400 90 620 76 C840 62 1040 100 1240 80 C1330 72 1390 74 1440 66 L1440 120 L0 120Z" fill="#D5ECF3"/>
-        </svg>
-
-        <!-- ==========================================================
-             TRAIN 01 — Assetto Corsa Accelerator (ACA)
-             ========================================================== -->
-        <article class="train" data-state="active" role="group" aria-roledescription="slide" aria-label="Project 1 of 4: Assetto Corsa Accelerator">
-          <div class="train__inner">
-            <div class="train__loco" data-loco></div>
-            <div class="train__coupler" aria-hidden="true"></div>
-            <div class="car">
-              <div class="car__frame">
-                <div class="car__plate"><span>CAR 01</span><span>ASSETTO CORSA ACCELERATOR</span></div>
-                <div class="browser" aria-hidden="true">
-                  <div class="browser__bar"><i></i><i></i><i></i><span class="browser__url">aca.example.com</span></div>
-                  <div class="browser__view">
-                    <!-- ▼ SWAP IN A REAL SCREENSHOT ▼
-                         Delete the .mock block below and use:
-                         <img src="images/aca.jpg" alt="Assetto Corsa Accelerator website" width="534" height="268" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:top"> -->
-                    <div class="mock mock--aca">
-                      <div class="m-nav"><b class="m-logo">ACA<i></i></b><span>Setups</span><span>Telemetry</span><span>Cars</span><span>Pricing</span><em class="m-cta">Launch App</em></div>
-                      <div class="m-hero">
-                        <div class="m-copy">
-                          <p class="m-kicker">ASSETTO CORSA ACCELERATOR</p>
-                          <p class="m-h">Find the<br>tenths you’re<br><span>missing.</span></p>
-                          <p class="m-sub">Live telemetry, setup sharing and lap analysis for sim racers.</p>
-                          <div class="m-actions"><em class="m-cta">Start Analysing</em><em class="m-ghost">Watch Demo</em></div>
-                        </div>
-                        <div class="m-panel">
-                          <div class="m-panel__head"><span>LAP 07 · SPA</span><b>1:46.218</b></div>
-                          <svg viewBox="0 0 240 100" preserveAspectRatio="none" focusable="false">
-                            <path d="M0 25H240M0 50H240M0 75H240M60 0V100M120 0V100M180 0V100" stroke="rgba(148,163,184,.18)" stroke-width="1" fill="none"/>
-                            <path d="M0 70 C20 20 44 18 66 40 S110 88 140 50 S196 8 240 30" fill="none" stroke="#F43F5E" stroke-width="2"/>
-                            <path d="M0 80 C30 80 40 30 70 30 S110 84 150 84 S200 30 240 34" fill="none" stroke="#22D3EE" stroke-width="1.6"/>
-                            <path d="M0 92H48V60H76V92H150V70H170V92H240" fill="none" stroke="#FBBF24" stroke-width="1.4"/>
-                            <line x1="140" y1="0" x2="140" y2="100" stroke="#fff" stroke-opacity=".5" stroke-dasharray="3 3"/>
-                          </svg>
-                          <div class="m-readouts"><div><small>SPEED</small><b>287</b></div><div><small>GEAR</small><b>6</b></div><div><small>RPM</small><b>7.9k</b></div><div><small>DELTA</small><b class="neg">−0.21</b></div></div>
-                        </div>
-                      </div>
-                      <div class="m-stats"><div><b>12k+</b><small>Laps analysed</small></div><div><b>340</b><small>Shared setups</small></div><div><b>48</b><small>Tracks</small></div><div><b>0.01s</b><small>Resolution</small></div></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="car__chassis" data-chassis aria-hidden="true"></div>
-            </div>
-          </div>
-        </article>
-
-        <!-- ==========================================================
-             TRAIN 02 — Chad's Custom Fishing Rods
-             ========================================================== -->
-        <article class="train" data-state="wait-right" aria-hidden="true" role="group" aria-roledescription="slide" aria-label="Project 2 of 4: Chad’s Custom Fishing Rods">
-          <div class="train__inner">
-            <div class="train__loco" data-loco></div>
-            <div class="train__coupler" aria-hidden="true"></div>
-            <div class="car">
-              <div class="car__frame">
-                <div class="car__plate"><span>CAR 02</span><span>CHAD’S CUSTOM FISHING RODS</span></div>
-                <div class="browser" aria-hidden="true">
-                  <div class="browser__bar"><i></i><i></i><i></i><span class="browser__url">chadsrods.example.com</span></div>
-                  <div class="browser__view">
-                    <!-- ▼ SWAP IN A REAL SCREENSHOT ▼
-                         <img src="images/chads-rods.jpg" alt="Chad’s Custom Fishing Rods website" width="534" height="268" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:top"> -->
-                    <div class="mock mock--rods">
-                      <div class="m-nav"><b class="m-logo">Chad’s <span>Custom Rods</span></b><span>Shop</span><span>Build</span><span>Gallery</span><em class="m-cart">Cart (1)</em></div>
-                      <div class="m-body">
-                        <div class="m-stage">
-                          <svg viewBox="0 0 260 190" focusable="false">
-                            <path d="M26 176 L246 18" stroke="#334155" stroke-width="3.2" stroke-linecap="round" fill="none"/>
-                            <path d="M90 130 L238 24" stroke="#DC2626" stroke-width="4.2" stroke-dasharray="8 34" fill="none"/>
-                            <path d="M26 176 L72 143" stroke="#C08A56" stroke-width="11" stroke-linecap="round"/>
-                            <path d="M72 143 L86 133" stroke="#64748B" stroke-width="8" stroke-linecap="round"/>
-                            <circle cx="64" cy="164" r="12" fill="#E2E8F0" stroke="#475569" stroke-width="2"/><circle cx="64" cy="164" r="4" fill="#D97706"/>
-                            <g fill="none" stroke="#475569" stroke-width="1.6"><circle cx="112" cy="113" r="3.4"/><circle cx="146" cy="89" r="3"/><circle cx="182" cy="63" r="2.6"/><circle cx="214" cy="40" r="2.2"/><circle cx="244" cy="19" r="2"/></g>
-                          </svg>
-                          <span class="m-tag">Fly · 9′ · 4wt</span>
-                        </div>
-                        <div class="m-config">
-                          <p class="m-kicker">CUSTOM ROD BUILDER</p>
-                          <p class="m-h">Design your rod.</p>
-                          <div class="m-opt"><small>BLANK</small><div class="m-seg"><em class="on">Fly</em><em>Spin</em><em>Cast</em></div></div>
-                          <div class="m-opt"><small>WRAP COLOR</small><div class="m-sw"><i class="on" style="--c:#DC2626"></i><i style="--c:#0369A1"></i><i style="--c:#15803D"></i><i style="--c:#F59E0B"></i><i style="--c:#0F172A"></i></div></div>
-                          <div class="m-opt"><small>HANDLE</small><div class="m-seg"><em class="on">Cork</em><em>EVA</em><em>Burl</em></div></div>
-                          <div class="m-total"><span>Build total <b>$289</b></span><em class="m-cta">Add to Cart</em></div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="car__chassis" data-chassis aria-hidden="true"></div>
-            </div>
-          </div>
-        </article>
-
-        <!-- ==========================================================
-             TRAIN 03 — CPB Website
-             ========================================================== -->
-        <article class="train" data-state="wait-right" aria-hidden="true" role="group" aria-roledescription="slide" aria-label="Project 3 of 4: CPB Website">
-          <div class="train__inner">
-            <div class="train__loco" data-loco></div>
-            <div class="train__coupler" aria-hidden="true"></div>
-            <div class="car">
-              <div class="car__frame">
-                <div class="car__plate"><span>CAR 03</span><span>CPB WEBSITE</span></div>
-                <div class="browser" aria-hidden="true">
-                  <div class="browser__bar"><i></i><i></i><i></i><span class="browser__url">cpb.example.com</span></div>
-                  <div class="browser__view">
-                    <!-- ▼ SWAP IN A REAL SCREENSHOT ▼
-                         <img src="images/cpb.jpg" alt="CPB website" width="534" height="268" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:top"> -->
-                    <div class="mock mock--cpb">
-                      <div class="m-nav"><b class="m-logo"><i></i>CPB</b><span>Services</span><span>About</span><span>Reviews</span><em class="m-cta">Get in Touch</em></div>
-                      <div class="m-hero">
-                        <div class="m-copy">
-                          <p class="m-kicker">TRUSTED EXPERTS</p>
-                          <p class="m-h">Smarter solutions for growing businesses.</p>
-                          <p class="m-sub">Fast, friendly, and built around your goals.</p>
-                          <div class="m-actions"><em class="m-cta">Book a Consult</em><em class="m-ghost">Our Services</em></div>
-                        </div>
-                        <div class="m-photo">
-                          <svg viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice" focusable="false">
-                            <rect width="200" height="140" fill="#CCFBF1"/>
-                            <circle cx="150" cy="40" r="26" fill="#5EEAD4"/>
-                            <path d="M0 110 C40 70 80 100 120 76 S180 70 200 60 V140 H0Z" fill="#14B8A6"/>
-                            <path d="M0 128 C50 100 90 122 130 106 S180 104 200 96 V140 H0Z" fill="#0F766E"/>
-                            <rect x="24" y="24" width="54" height="34" rx="6" fill="#fff" opacity=".9"/><path d="M32 46l10-8 8 5 12-12 6 6" stroke="#0F766E" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                          </svg>
-                        </div>
-                      </div>
-                      <div class="m-cards">
-                        <div><i></i><b>Lightning fast</b><small>Built for speed</small></div>
-                        <div><i></i><b>Lead focused</b><small>Clear calls to action</small></div>
-                        <div><i></i><b>Fully managed</b><small>We handle the tech</small></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="car__chassis" data-chassis aria-hidden="true"></div>
-            </div>
-          </div>
-        </article>
-
-        <!-- ==========================================================
-             TRAIN 04 — Personal Engineering & Design Portfolio
-             ========================================================== -->
-        <article class="train" data-state="wait-right" aria-hidden="true" role="group" aria-roledescription="slide" aria-label="Project 4 of 4: Personal Engineering and Design Portfolio">
-          <div class="train__inner">
-            <div class="train__loco" data-loco></div>
-            <div class="train__coupler" aria-hidden="true"></div>
-            <div class="car">
-              <div class="car__frame">
-                <div class="car__plate"><span>CAR 04</span><span>ENGINEERING &amp; DESIGN PORTFOLIO</span></div>
-                <div class="browser" aria-hidden="true">
-                  <div class="browser__bar"><i></i><i></i><i></i><span class="browser__url">portfolio.example.com</span></div>
-                  <div class="browser__view">
-                    <!-- ▼ SWAP IN A REAL SCREENSHOT ▼
-                         <img src="images/portfolio.jpg" alt="Personal engineering and design portfolio" width="534" height="268" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:top"> -->
-                    <div class="mock mock--port">
-                      <aside class="m-side">
-                        <b class="m-avatar">YN</b><p>Your Name</p><small>Engineer · Designer</small>
-                        <span class="on">Projects</span><span>Software</span><span>CAD</span><span>3D Printing</span><span>Contact</span>
-                      </aside>
-                      <div class="m-main">
-                        <p class="m-kicker">SELECTED WORK</p>
-                        <p class="m-h">Software, CAD &amp; hardware builds.</p>
-                        <div class="m-grid">
-                          <div class="m-tile">
-                            <svg viewBox="0 0 120 50" focusable="false"><rect x="8" y="8" width="38" height="4" rx="2" fill="#0EA5E9"/><rect x="14" y="16" width="62" height="4" rx="2" fill="#94A3B8"/><rect x="14" y="24" width="48" height="4" rx="2" fill="#F59E0B"/><rect x="14" y="32" width="70" height="4" rx="2" fill="#94A3B8"/><rect x="8" y="40" width="26" height="4" rx="2" fill="#0EA5E9"/></svg>
-                            <b>SOFTWARE</b>
-                          </div>
-                          <div class="m-tile">
-                            <svg viewBox="0 0 120 50" focusable="false"><path d="M60 6 L88 18 L60 30 L32 18Z" fill="#BAE6FD" stroke="#0E7490" stroke-width="1.2"/><path d="M32 18 L60 30 V46 L32 34Z" fill="#7DD3FC" stroke="#0E7490" stroke-width="1.2"/><path d="M60 30 L88 18 V34 L60 46Z" fill="#38BDF8" stroke="#0E7490" stroke-width="1.2"/><path d="M96 14V38M94 14h4M94 38h4" stroke="#DC2626" stroke-width="1" fill="none"/></svg>
-                            <b>CAD MODELING</b>
-                          </div>
-                          <div class="m-tile">
-                            <svg viewBox="0 0 120 50" focusable="false"><g fill="#F59E0B"><rect x="30" y="42" width="60" height="3" rx="1.2"/><rect x="30" y="38" width="60" height="3" rx="1.2" opacity=".92"/><rect x="30" y="34" width="60" height="3" rx="1.2"/><rect x="30" y="30" width="46" height="3" rx="1.2" opacity=".92"/><rect x="30" y="26" width="34" height="3" rx="1.2"/><rect x="30" y="22" width="26" height="3" rx="1.2" opacity=".92"/><rect x="30" y="18" width="22" height="3" rx="1.2"/><rect x="30" y="14" width="22" height="3" rx="1.2" opacity=".92"/><rect x="30" y="10" width="22" height="3" rx="1.2"/></g></svg>
-                            <b>3D PRINTING</b>
-                          </div>
-                          <div class="m-tile">
-                            <svg viewBox="0 0 120 50" focusable="false"><rect x="14" y="5" width="92" height="40" rx="4" fill="#065F46"/><path d="M20 14H50V26H70M70 26V38H100M20 38H44M80 14H100V24" stroke="#34D399" stroke-width="1.4" fill="none"/><rect x="48" y="16" width="22" height="16" rx="2" fill="#0F172A"/><g fill="#FCD34D"><circle cx="20" cy="14" r="2"/><circle cx="100" cy="24" r="2"/><circle cx="20" cy="38" r="2"/><circle cx="100" cy="38" r="2"/></g></svg>
-                            <b>HARDWARE</b>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="car__chassis" data-chassis aria-hidden="true"></div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Rails, crossties and gravel ballast -->
+        <div class="mountains" id="mountains" aria-hidden="true"></div>
+        <div class="consist" id="consist"></div>
         <div class="track" aria-hidden="true">
           <div class="track__ballast"></div>
           <div class="track__ties"></div>
@@ -438,59 +115,23 @@
         </div>
       </div>
 
-      <!-- Carousel controls -->
       <div class="wrap controls">
         <button class="btn btn--ghost" id="prev" type="button" aria-controls="stage"><span aria-hidden="true">←</span> Previous</button>
-
         <div class="indicator">
-          <p class="counter" aria-hidden="true"><b id="counter-current">01</b> / 04</p>
+          <p class="counter" aria-hidden="true"><b id="counter-current">00</b> / 04</p>
           <div class="pills" role="group" aria-label="Choose a project">
-            <button class="pill" type="button" data-go="0" aria-label="Show project 1: Assetto Corsa Accelerator" aria-current="true"></button>
-            <button class="pill" type="button" data-go="1" aria-label="Show project 2: Chad’s Custom Fishing Rods"></button>
-            <button class="pill" type="button" data-go="2" aria-label="Show project 3: CPB Website"></button>
-            <button class="pill" type="button" data-go="3" aria-label="Show project 4: Personal Engineering and Design Portfolio"></button>
+            <button class="pill" type="button" aria-label="Show project 1: Assetto Corsa Accelerator"></button>
+            <button class="pill" type="button" aria-label="Show project 2: Chad’s Custom Fishing Rods"></button>
+            <button class="pill" type="button" aria-label="Show project 3: CPB Website"></button>
+            <button class="pill" type="button" aria-label="Show project 4: Personal Engineering and Design Portfolio"></button>
           </div>
         </div>
-
-        <button class="btn btn--next" id="next" type="button" aria-controls="stage">Next Train <span aria-hidden="true">→</span></button>
+        <button class="btn btn--next" id="next" type="button" aria-controls="stage">Next Car <span aria-hidden="true">→</span></button>
       </div>
 
-      <!-- Details for the train currently in the station -->
-      <div class="wrap info-wrap" id="info" aria-live="polite">
-        <div class="info" data-info="0">
-          <h3>Assetto Corsa Accelerator <small>(ACA)</small></h3>
-          <ul class="tags"><li>Dark UI</li><li>Automotive</li><li>Web App</li></ul>
-          <p>Sleek, high-contrast dark-mode automotive performance platform with sharp telemetry-inspired visuals.</p>
-          <!-- TODO: replace href="#" with the live URL -->
-          <a class="btn btn--ink" href="#" data-placeholder target="_blank" rel="noopener noreferrer">View Live Site ↗</a>
-        </div>
-        <div class="info" data-info="1" hidden>
-          <h3>Chad’s Custom Fishing Rods</h3>
-          <ul class="tags"><li>Light UI</li><li>E-Commerce</li><li>Custom Builder</li></ul>
-          <p>Bright, clean light-mode storefront and interactive custom rod configurator showcasing craft and retail versatility.</p>
-          <!-- TODO: replace href="#" with the live URL -->
-          <a class="btn btn--ink" href="#" data-placeholder target="_blank" rel="noopener noreferrer">View Live Site ↗</a>
-        </div>
-        <div class="info" data-info="2" hidden>
-          <h3>CPB Website</h3>
-          <ul class="tags"><li>Custom Brand</li><li>Responsive</li><li>Managed</li></ul>
-          <p>Clean, modern custom business site built from scratch for speed and lead conversion.</p>
-          <!-- TODO: replace href="#" with the live URL -->
-          <a class="btn btn--ink" href="#" data-placeholder target="_blank" rel="noopener noreferrer">View Live Site ↗</a>
-        </div>
-        <div class="info" data-info="3" hidden>
-          <h3>Personal Engineering &amp; Design Portfolio</h3>
-          <ul class="tags"><li>Software</li><li>CAD</li><li>3D Printing &amp; Hardware</li></ul>
-          <p>Technical showcase highlighting software engineering, CAD modeling, 3D printing, and hardware builds.</p>
-          <!-- TODO: replace href="#" with the live URL -->
-          <a class="btn btn--ink" href="#" data-placeholder target="_blank" rel="noopener noreferrer">View Live Site ↗</a>
-        </div>
-      </div>
+      <div class="wrap info-wrap" id="info" aria-live="polite"></div>
     </section>
 
-    <!-- =================================================================
-         SECTION 4 — SUNLIT TERMINAL: REQUEST A QUOTE
-         ================================================================= -->
     <section class="quote" id="quote" aria-labelledby="quote-title">
       <div class="wrap quote__inner">
         <div class="quote__head reveal">
@@ -498,37 +139,13 @@
           <h2 class="section-title" id="quote-title">Ready to get your website moving at full steam?</h2>
           <p class="lede lede--sm">Tell us a bit about your business and we’ll send over a custom quote—no pressure, no tech jargon.</p>
         </div>
-
         <div class="quote__card reveal">
-          <!--
-            FORM WIRING:
-            Set FORM_CONFIG.endpoint in script.js to your Formspree URL
-            (https://formspree.io/f/xxxxxxx) or Web3Forms URL
-            (https://api.web3forms.com/submit + access_key in extraFields).
-          -->
           <form id="quote-form" class="quote__form" novalidate>
             <div class="form__grid">
-              <div class="field">
-                <label for="f-name">Name <span class="req" aria-hidden="true">*</span></label>
-                <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="err-name" placeholder="Jane Smith">
-                <p class="field__error" id="err-name" aria-live="polite"></p>
-              </div>
-              <div class="field">
-                <label for="f-business">Business Name <span class="req" aria-hidden="true">*</span></label>
-                <input id="f-business" name="business" type="text" autocomplete="organization" required aria-describedby="err-business" placeholder="Smith &amp; Co.">
-                <p class="field__error" id="err-business" aria-live="polite"></p>
-              </div>
-              <div class="field">
-                <label for="f-email">Email Address <span class="req" aria-hidden="true">*</span></label>
-                <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="err-email" placeholder="you@yourbusiness.com">
-                <p class="field__error" id="err-email" aria-live="polite"></p>
-              </div>
-              <div class="field">
-                <label for="f-website">Current Website URL <span class="opt">(optional)</span></label>
-                <input id="f-website" name="website" type="text" inputmode="url" autocomplete="url" aria-describedby="err-website" placeholder="yourbusiness.com">
-                <p class="field__error" id="err-website" aria-live="polite"></p>
-              </div>
-
+              <div class="field"><label for="f-name">Name <span class="req" aria-hidden="true">*</span></label><input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="err-name" placeholder="Jane Smith"><p class="field__error" id="err-name" aria-live="polite"></p></div>
+              <div class="field"><label for="f-business">Business Name <span class="req" aria-hidden="true">*</span></label><input id="f-business" name="business" type="text" autocomplete="organization" required aria-describedby="err-business" placeholder="Smith &amp; Co."><p class="field__error" id="err-business" aria-live="polite"></p></div>
+              <div class="field"><label for="f-email">Email Address <span class="req" aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="err-email" placeholder="you@yourbusiness.com"><p class="field__error" id="err-email" aria-live="polite"></p></div>
+              <div class="field"><label for="f-website">Current Website URL <span class="opt">(optional)</span></label><input id="f-website" name="website" type="text" inputmode="url" autocomplete="url" aria-describedby="err-website" placeholder="yourbusiness.com"><p class="field__error" id="err-website" aria-live="polite"></p></div>
               <fieldset class="field field--full chips">
                 <legend>What do you need?</legend>
                 <div class="chips__row">
@@ -537,26 +154,14 @@
                   <label class="chip"><input type="radio" name="need" value="Build + Ongoing Management"><span>Build + Ongoing Management</span></label>
                 </div>
               </fieldset>
-
-              <div class="field field--full">
-                <label for="f-notes">Brief Project Notes <span class="opt">(optional)</span></label>
-                <textarea id="f-notes" name="notes" rows="4" placeholder="What does your business do? What would a great new site help you achieve?"></textarea>
-              </div>
-
-              <!-- Honeypot: real people never see or fill this (Formspree reads _gotcha) -->
+              <div class="field field--full"><label for="f-notes">Brief Project Notes <span class="opt">(optional)</span></label><textarea id="f-notes" name="notes" rows="4" placeholder="What does your business do? What would a great new site help you achieve?"></textarea></div>
               <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
             </div>
-
             <p class="form__status" id="form-status" role="alert" hidden></p>
-
             <button class="btn btn--signal btn--lg btn--block" id="submit-btn" type="submit"><span class="btn__label">Request a Quote</span> <span class="btn__arrow" aria-hidden="true">→</span></button>
           </form>
-
           <div class="quote__success" id="quote-success" hidden tabindex="-1" role="status">
-            <svg class="check" viewBox="0 0 52 52" width="72" height="72" aria-hidden="true" focusable="false">
-              <circle class="check__ring" cx="26" cy="26" r="23" fill="none" stroke="#D97706" stroke-width="3"/>
-              <path class="check__tick" d="M15 27l8 8 14-16" fill="none" stroke="#DC2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+            <svg class="check" viewBox="0 0 52 52" width="72" height="72" aria-hidden="true" focusable="false"><circle class="check__ring" cx="26" cy="26" r="23" fill="none" stroke="#D97706" stroke-width="3"/><path class="check__tick" d="M15 27l8 8 14-16" fill="none" stroke="#DC2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <h3>Request received!</h3>
             <p>We’ll review your info and follow up shortly.</p>
             <button class="btn btn--ghost" id="send-another" type="button">Send another request</button>
@@ -572,5 +177,13 @@
       <a class="to-top" href="#top"><span aria-hidden="true">↑</span> Back to top</a>
     </div>
   </footer>
+
+  <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true">
+    <div class="viewer__bar">
+      <button class="btn btn--ink" id="viewer-back" type="button">← Back to the railyard</button>
+      <a class="btn btn--ghost" id="viewer-out" href="#" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>
+    </div>
+    <div class="viewer__frames" id="viewer-frames"></div>
+  </div>
 </body>
 </html>
