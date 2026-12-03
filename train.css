@@ -1,0 +1,66 @@
+/* Load AFTER styles.css. Locomotive rig, freight yard, embeds, full-screen viewer. */
+.loco img, .car img, .rigstrip img { max-width: none; display: block; position: absolute; }
+.loco, .consist .car, .rigstrip .car { position: absolute; top: 0; display: block; flex: none; }
+.loco { left: 0; top: 0; }
+.rig__clip { position: absolute; overflow: hidden; }
+.rigstrip { position: absolute; left: 0; bottom: 0; transform-origin: 0 100%; }
+.hero__train { display: block; }
+
+/* Hero trains take turns on one 92 s cycle: the passenger train crosses
+   right-to-left during the first 46 s, then the log train comes back
+   left-to-right during the second 46 s. script.js turns the wheels at the
+   matching speed (HERO_PASS_SECONDS = 46), so keep these in step. */
+.hero__train { animation: cruise-a 92s linear infinite; }
+.hero__train--back { animation-name: cruise-b; }
+@keyframes cruise-a {
+  0%   { transform: translate3d(100vw, 0, 0); }
+  50%  { transform: translate3d(-110%, 0, 0); }
+  100% { transform: translate3d(-110%, 0, 0); }
+}
+@keyframes cruise-b {
+  0%   { transform: translate3d(-110%, 0, 0); }
+  50%  { transform: translate3d(-110%, 0, 0); }
+  100% { transform: translate3d(100vw, 0, 0); }
+}
+
+/* Nav logo (images/logo.png) */
+.brand__mark { display: block; height: 32px; width: auto; max-width: none; }
+.consist { position: absolute; left: 0; transform-origin: 0 100%; will-change: transform; }
+
+/* Background strip. The image itself is set from IMAGES.background in script.js,
+   and its size is set there too so any image proportions tile correctly. */
+.mountains {
+  position: absolute; left: 0; bottom: var(--bed-h);
+  background-repeat: repeat-x; background-position: 0 100%; background-size: auto 100%;
+  pointer-events: none; opacity: .9;
+}
+
+/* The train fades in once every image has loaded (script.js adds .rig-ready) */
+.js .hero__train, .js .consist { opacity: 0; transition: opacity .6s ease; }
+.js.rig-ready .hero__train, .js.rig-ready .consist { opacity: 1; }
+
+
+.panel { position: absolute; overflow: hidden; }
+.plate { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; text-align: center; color: #E9DCC0; }
+.plate__top, .plate__no { font: 700 78px var(--font-mono); letter-spacing: .3em; opacity: .8; }
+.plate__main { font: 400 190px/1 "Alfa Slab One", Georgia, serif; letter-spacing: .02em; }
+
+.embed { position: absolute; inset: 0; overflow: hidden; background: #fff; }
+.embed__frame { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; max-width: none; }
+.car__open { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.stage.at-site .car__open { cursor: zoom-in; }
+.info__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.info__soon { font: 600 .85rem var(--font-mono); color: var(--steel); letter-spacing: .08em; }
+
+.viewer { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 200; background: #0B0F14; transform-origin: 0 0; overflow: hidden; transition: transform .65s cubic-bezier(.65, 0, .25, 1), clip-path .65s cubic-bezier(.65, 0, .25, 1); }
+.viewer__bar { position: absolute; left: 14px; top: calc(14px + env(safe-area-inset-top, 0px)); z-index: 2; display: flex; gap: 10px; }
+.viewer__frames, .viewer__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+html.viewer-open, body.viewer-open { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .viewer { transition: none; }
+  .js .hero__train, .js .consist { transition: none; }
+  /* styles.css parks the hero train in view; re-assert it here because the
+     hero animation above comes later in the cascade. */
+  .hero__train { animation: none; transform: translate3d(52vw, 0, 0); }
+  .hero__train--back { display: none; }
+}
