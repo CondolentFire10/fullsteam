@@ -1,9 +1,10 @@
 /* =====================================================================
    FULLSTEAM — script.js
    Zero dependencies. Sections:
-   0 Config · 1 Helpers · 2 Train rig (engine, rods, cars) · 3 Header
-   4 Board clock · 5 Scroll reveal · 6 Hero train · 7 Freight-yard carousel
-   8 Full-screen viewer · 9 Quote form · 10 Boot
+   0 Config (form, projects, IMAGE FILE NAMES) · 1 Helpers
+   2 Train rig (engine, rods, cars) · 3 Header · 4 Board clock
+   5 Scroll reveal · 6 Hero train · 7 Freight-yard carousel
+   8 Full-screen viewer · 9 Quote form · 10 Image check · 11 Boot
    ===================================================================== */
 (() => {
   'use strict';
@@ -21,6 +22,34 @@
       // access_key: 'YOUR_WEB3FORMS_ACCESS_KEY',
       // subject: 'New Fullsteam quote request',
     },
+  };
+
+  // ---- IMAGE FILES ----------------------------------------------------
+  // Every picture lives in the images/ folder. To rename a file, change the
+  // name on the RIGHT only. Names are case-sensitive on most web hosts
+  // (GitHub Pages included), so "Tender.webp" is not "tender.webp".
+  // The sizes below are what the rig math expects: keep each file's pixel
+  // size and canvas the same. If a name is wrong, the browser console says
+  // exactly which file it couldn't load.
+  const ASSETS = 'images/';
+  const IMAGES = {
+    // engine
+    locoBody:    'loco-body.webp',    // 5938 × 2666  engine body only (no wheels, no rods)
+    ponyWheel:   'wheel-pony.webp',   //  472 ×  472  small front wheel
+    driverWheel: 'wheel-driver.webp', //  703 ×  703  big drive wheel (used 3×)
+    pistonRod:   'rod-piston.webp',   // 1334 ×  144  rod that slides out of the cylinder
+    couplingRod: 'rod-coupling.webp', // 1925 ×   91  bar linking the three drive wheels
+    mainRod:     'rod-main.webp',     //  744 ×  162  rod to the middle drive wheel
+    // cars (bodies only, no wheels)
+    tender:      'tender.webp',       // 4466 × 2047  car right behind the engine
+    log:         'log.webp',          // 4466 × 2047  log car
+    passenger:   'passenger.webp',    // 4466 × 2047  passenger car
+    freight:     'freight.webp',      // 4466 × 2047  freight car
+    website:     'website.webp',      // 4466 × 2047  car that carries a portfolio site
+    carWheel:    'wheel-car.webp',    //  472 ×  472  car wheel (4 per car)
+    // scenery + brand
+    background:  'mountains.webp',    // any size; must tile seamlessly left-to-right
+    logo:        'logo.png',          // nav icon + favicon (used in index.html)
   };
 
   // Portfolio cars. A project with a `url` gets a live embed on its car and a
@@ -58,12 +87,6 @@
     },
   ];
 
-  // Lettering for the freight cars that run between the portfolio cars.
-  const CAR_LETTERING = [
-    'BUILT FROM SCRATCH', 'HAND-CODED', 'NO TEMPLATES', 'FULLY MANAGED',
-    'HOSTED & MONITORED', 'FAST BY DESIGN', 'MOBILE READY', 'CLEAN SEO',
-  ];
-
   /* ---------- 1. HELPERS ---------- */
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
@@ -71,7 +94,6 @@
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const TAU = Math.PI * 2;
   const px = (n) => n + 'px';
-  const ASSETS = 'images/';
 
   function make(tag, cls, css) {
     const e = document.createElement(tag);
@@ -96,6 +118,8 @@
      Everything below is measured in the native pixel space of the artwork
      (the locomotive file is 5938 px wide). The finished train is scaled down
      with a single CSS transform, so every position here is exact.
+     (That is why the images must keep the original pixel sizes: these numbers
+     are positions inside the artwork.)
 
      Rig layers, back to front:
        body → pony wheel + 3 drivers → piston rod (clipped to the cylinder face)
@@ -108,7 +132,7 @@
          main rod (fixed length) joins it to the crank pin on driver 2
        • the piston rod slides out of the cylinder with the crosshead */
   const RIG = {
-    locoW: 5938, locoH: 2800, ground: 2768,
+    locoW: 5938, locoH: 2800, bodyH: 2666, ground: 2768,
     driver: { r: 351.5, spacing: 909.3, cx2: 3221, cy: 2417, crank: 160 },
     pony: { x: 815, y: 2531, r: 236 },
     cylinderFace: 1884,
@@ -116,28 +140,40 @@
     couplingPin: { l: { x: 48.4, y: 43.9 } },                  // inside rod-coupling art
     mainRod: { w: 744, h: 162, pin: { x: 31.4, y: 29.6 }, len: 688.9, axis: Math.atan2(102.4, 681.3) },
     piston: { w: 1334, h: 144, pin: { x: 1314.4, y: 124.8 }, axis: 4.7 * Math.PI / 180 },
-    car: {
-      w: 4466, h: 2047, dy: 398,
-      wheelX: [560, 3861], wheelR: 236, wheelY: 2532,
-      panel: { x: 463, y: 881 + 398, w: 3458, h: 694 },
-    },
     firstCarX: 5800,   // where the first car sits behind the engine
-    pitch: 4325,       // car-to-car spacing (buffers just touching)
+    couple: 141,       // how far neighbouring cars overlap at the buffers
   };
+
+  // One entry per kind of car. Every kind starts with the same measurements
+  // (your original car art). If a car's art is a different size, or its wheels
+  // sit somewhere else, override just those numbers on that car.
+  //   bogieX    centre x of each wheel pair, inside the car art
+  //   wheelGap  centre-to-centre distance of the two wheels in a pair
+  //   panel     (website only) where the live site shows through the car
+  const CAR_BASE = { w: 4466, h: 2047, dy: 398, bogieX: [560, 3861], wheelGap: 500, wheelR: 236, wheelY: 2532 };
+  const CARS = {
+    tender:    { ...CAR_BASE, image: IMAGES.tender },
+    log:       { ...CAR_BASE, image: IMAGES.log },
+    passenger: { ...CAR_BASE, image: IMAGES.passenger },
+    freight:   { ...CAR_BASE, image: IMAGES.freight },
+    website:   { ...CAR_BASE, image: IMAGES.website, panel: { x: 463, y: 881 + 398, w: 3458, h: 694 } },
+  };
+  // Cars that can appear between the website cars in the carousel.
+  const FILLERS = ['log', 'passenger', 'freight'];
 
   function buildLoco() {
     const D = RIG.driver;
     const root = make('div', 'loco', { width: px(RIG.locoW), height: px(RIG.locoH) });
-    root.appendChild(picture('loco-body.webp', RIG.locoW, 2666, { left: 0, top: 0 }));
+    root.appendChild(picture(IMAGES.locoBody, RIG.locoW, RIG.bodyH, { left: 0, top: 0 }));
 
-    const pony = picture('wheel-pony.webp', RIG.pony.r * 2, RIG.pony.r * 2, {
+    const pony = picture(IMAGES.ponyWheel, RIG.pony.r * 2, RIG.pony.r * 2, {
       left: px(RIG.pony.x - RIG.pony.r), top: px(RIG.pony.y - RIG.pony.r),
     });
     root.appendChild(pony);
 
     const axles = [D.cx2 - D.spacing, D.cx2, D.cx2 + D.spacing];
     const drivers = axles.map((cx) => {
-      const w = picture('wheel-driver.webp', D.r * 2, D.r * 2, {
+      const w = picture(IMAGES.driverWheel, D.r * 2, D.r * 2, {
         left: px(cx - D.r), top: px(D.cy - D.r),
       });
       root.appendChild(w);
@@ -149,16 +185,16 @@
     const clip = make('div', 'rig__clip', {
       left: px(RIG.cylinderFace), top: '0px', width: px(RIG.locoW - RIG.cylinderFace), height: px(RIG.locoH),
     });
-    const piston = picture('rod-piston.webp', RIG.piston.w, RIG.piston.h, {
+    const piston = picture(IMAGES.pistonRod, RIG.piston.w, RIG.piston.h, {
       left: 0, top: 0, transformOrigin: `${RIG.piston.pin.x}px ${RIG.piston.pin.y}px`,
     });
     clip.appendChild(piston);
     root.appendChild(clip);
 
-    const coupling = picture('rod-coupling.webp', 1925, 91, { left: 0, top: 0 });
+    const coupling = picture(IMAGES.couplingRod, 1925, 91, { left: 0, top: 0 });
     root.appendChild(coupling);
 
-    const main = picture('rod-main.webp', RIG.mainRod.w, RIG.mainRod.h, {
+    const main = picture(IMAGES.mainRod, RIG.mainRod.w, RIG.mainRod.h, {
       left: 0, top: 0, transformOrigin: `${RIG.mainRod.pin.x}px ${RIG.mainRod.pin.y}px`,
     });
     root.appendChild(main);
@@ -205,17 +241,25 @@
     return { root, set };
   }
 
-  /* A freight car. `plate` is { top, main, no } lettering, or null for no panel. */
-  function buildCar(variant, plate) {
-    const C = RIG.car;
-    const root = make('div', 'car', { width: px(C.w), height: px(RIG.locoH) });
-    const body = picture('car.webp', C.w, C.h, { left: 0, top: px(C.dy) });
-    body.classList.add('car__body');
-    if (variant) body.classList.add('v' + variant);
-    root.appendChild(body);
+  /* A car of one kind: 'tender', 'log', 'passenger', 'freight' or 'website'.
+     Every car has two bogies with two wheels each:
 
-    const wheels = C.wheelX.map((wx) => {
-      const w = picture('wheel-car.webp', C.wheelR * 2, C.wheelR * 2, {
+        [___________________]
+         oo               oo
+
+     Only 'website' cars have a panel, which is where a live site (or the
+     "arriving soon" plate) shows. `plate` is { top, main, no } lettering for
+     that panel, or null. */
+  function buildCar(kind, plate) {
+    const C = CARS[kind];
+    const root = make('div', 'car car--' + kind, { width: px(C.w), height: px(RIG.locoH) });
+    root.appendChild(picture(C.image, C.w, C.h, { left: 0, top: px(C.dy) }));
+
+    // two wheels per bogie, one bogie near each end of the car
+    const half = Math.max(C.wheelGap, C.wheelR * 2 + 8) / 2;
+    const wheelXs = C.bogieX.flatMap((bx) => [bx - half, bx + half]);
+    const wheels = wheelXs.map((wx) => {
+      const w = picture(IMAGES.carWheel, C.wheelR * 2, C.wheelR * 2, {
         left: px(wx - C.wheelR), top: px(C.wheelY - C.wheelR),
       });
       w.style.willChange = 'transform';
@@ -223,27 +267,29 @@
       return w;
     });
 
-    const panel = make('div', 'panel', {
-      left: px(C.panel.x), top: px(C.panel.y), width: px(C.panel.w), height: px(C.panel.h),
-    });
-    if (plate) {
-      const p = make('div', 'plate');
-      const a = make('span', 'plate__top'); a.textContent = plate.top;
-      const b = make('span', 'plate__main'); b.textContent = plate.main;
-      const c = make('span', 'plate__no'); c.textContent = plate.no;
-      if (plate.mainSize) b.style.fontSize = px(plate.mainSize);
-      p.append(a, b, c);
-      panel.appendChild(p);
+    let panel = null;
+    if (C.panel) {
+      panel = make('div', 'panel', {
+        left: px(C.panel.x), top: px(C.panel.y), width: px(C.panel.w), height: px(C.panel.h),
+      });
+      if (plate) {
+        const p = make('div', 'plate');
+        const a = make('span', 'plate__top'); a.textContent = plate.top;
+        const b = make('span', 'plate__main'); b.textContent = plate.main;
+        const c = make('span', 'plate__no'); c.textContent = plate.no;
+        if (plate.mainSize) b.style.fontSize = px(plate.mainSize);
+        p.append(a, b, c);
+        panel.appendChild(p);
+      }
+      root.appendChild(panel);
     }
-    root.appendChild(panel);
-    root.style.willChange = 'transform';
 
     function set(d) {
       const t = `rotate(${-(d / C.wheelR) % TAU}rad)`;
       wheels.forEach((w) => { w.style.transform = t; });
     }
     set(0);
-    return { root, panel, set };
+    return { root, panel, set, w: C.w, kind };
   }
 
   /* ---------- 3. HEADER ---------- */
@@ -292,44 +338,68 @@
     items.forEach((el) => io.observe(el));
   }
 
-  /* ---------- 6. HERO TRAIN ----------
-     Position is a CSS animation (compositor-driven). The wheels and rods are
-     turned from here at the speed the train is actually travelling. */
-  function initHeroTrain() {
-    const host = $('#hero-train');
-    const hero = $('#top');
-    if (!host || !hero) return;
+  /* ---------- 6. HERO TRAINS ----------
+     Two trains share the hero rail and take turns: the passenger train
+     crosses right-to-left, then the log train comes back left-to-right (the
+     same artwork, mirrored). Position is a CSS animation (compositor-driven,
+     see train.css); the wheels and rods are turned from here at the speed
+     each train is actually travelling. */
+  const HERO_PASS_SECONDS = 46;   // one crossing; must match the 92 s cycle in train.css
 
+  function buildHeroTrain(host, carKind, mirrored) {
     const strip = make('div', 'rigstrip');
     const loco = buildLoco();
     strip.appendChild(loco.root);
-    const cars = [0, 1, 2].map((i) => {
-      const c = buildCar(i === 1 ? 1 : 0, null);
-      c.root.style.left = px(RIG.firstCarX + i * RIG.pitch);
+
+    // engine, its tender, then three cars
+    const kinds = ['tender', carKind, carKind, carKind];
+    const cars = [];
+    let x = RIG.firstCarX;
+    kinds.forEach((kind) => {
+      const c = buildCar(kind, null);
+      c.root.style.left = px(x);
       strip.appendChild(c.root);
-      return c;
+      cars.push(c);
+      x += c.w - RIG.couple;
     });
-    const total = RIG.firstCarX + 2 * RIG.pitch + RIG.car.w;
+    const total = x + RIG.couple;
     strip.style.width = px(total);
     strip.style.height = px(RIG.locoH);
     host.appendChild(strip);
 
-    let k = 0.04;
-    let speed = 0; // native px per second
-    const fit = () => {
-      k = window.innerWidth < 640 ? 0.026 : window.innerWidth < 1100 ? 0.033 : 0.04;
-      strip.style.transform = `scale(${k})`;
+    // scales the train to the screen; returns its speed in native px per second
+    const fit = (k) => {
+      strip.style.transform = mirrored
+        ? `translateX(${total * k}px) scale(${-k}, ${k})`
+        : `scale(${k})`;
       strip.style.bottom = px(-32 * k);
       host.style.width = px(total * k);
       host.style.height = px(RIG.locoH * k);
-      const cssSpeed = (window.innerWidth + 1.1 * total * k) / 46; // matches the 46 s CSS animation
-      speed = cssSpeed / k;
+      return (window.innerWidth + 1.1 * total * k) / HERO_PASS_SECONDS / k;
+    };
+    const paint = (d) => { loco.set(d); cars.forEach((c) => c.set(d)); };
+    return { fit, paint };
+  }
+
+  function initHeroTrain() {
+    const hero = $('#top');
+    const hostA = $('#hero-train');
+    const hostB = $('#hero-train-2');
+    if (!hero || !hostA) return;
+
+    const trains = [buildHeroTrain(hostA, 'passenger', false)];
+    if (hostB) trains.push(buildHeroTrain(hostB, 'log', true));
+
+    let speeds = [];
+    const fit = () => {
+      const k = window.innerWidth < 640 ? 0.026 : window.innerWidth < 1100 ? 0.033 : 0.04;
+      speeds = trains.map((t) => t.fit(k));
     };
     fit();
     window.addEventListener('resize', fit, { passive: true });
 
-    const paint = (d) => { loco.set(d); cars.forEach((c) => c.set(d)); };
-    paint(0);
+    const paintAll = (secs) => trains.forEach((t, i) => t.paint(secs * speeds[i]));
+    paintAll(0);
     if (reduceMotion.matches) return;
 
     let visible = true;
@@ -338,7 +408,7 @@
     const frame = (now) => {
       raf = 0;
       if (!visible || document.hidden) return;
-      paint(((now - t0) / 1000) * speed);
+      paintAll((now - t0) / 1000);
       raf = requestAnimationFrame(frame);
     };
     const kick = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); };
@@ -371,59 +441,57 @@
     consist.appendChild(loco.root);
 
     const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-    const lettering = CAR_LETTERING.slice().sort(() => Math.random() - 0.5);
-    let letterIdx = 0;
-    let serial = rand(1000, 8000);
-    const fillerPlate = () => {
-      serial += rand(3, 41);
-      return {
-        top: 'FULLSTEAM',
-        main: lettering[letterIdx++ % lettering.length],
-        no: 'No. ' + serial,
-      };
-    };
 
     const cars = [];                // { api, x, project? }
     const stops = [{ x: RIG.locoW / 2, project: null, car: null }];
 
-    const addCar = (variant, plate, project) => {
-      const x = RIG.firstCarX + cars.length * RIG.pitch;
-      const api = buildCar(variant, plate);
+    let nextX = RIG.firstCarX;
+    const addCar = (kind, plate, project) => {
+      const api = buildCar(kind, plate);
+      const x = nextX;
       api.root.style.left = px(x);
       consist.appendChild(api.root);
+      nextX += api.w - RIG.couple;
       const entry = { api, x, project };
       cars.push(entry);
       return entry;
     };
-    const variantPool = [0, 0, 1, 2];
-    const pickVariant = () => variantPool[rand(0, variantPool.length - 1)];
 
-    // the car right behind the engine is always a plain coal car, then 1–2 more
-    for (let i = 0, n = 1 + rand(1, 2); i < n; i++) addCar(i === 0 ? 0 : pickVariant(), fillerPlate());
+    // a random filler car, never the same kind twice in a row
+    let lastFiller = '';
+    const pickFiller = () => {
+      const options = FILLERS.filter((f) => f !== lastFiller);
+      lastFiller = options[rand(0, options.length - 1)];
+      return lastFiller;
+    };
+
+    // the tender always sits right behind the engine, then 1–2 filler cars
+    addCar('tender', null);
+    for (let i = 0, n = rand(1, 2); i < n; i++) addCar(pickFiller(), null);
 
     PROJECTS.forEach((p, idx) => {
-      // cars with a live URL get an embed; the others get an "arriving soon" plate
+      // website cars with a live URL get an embed; the others get an "arriving soon" plate
       const plate = p.url ? null : {
         top: 'ARRIVING SOON',
         main: p.title.toUpperCase(),
         no: 'FULLSTEAM',
         mainSize: p.title.length > 22 ? 150 : 190,
       };
-      const entry = addCar(idx % 2 ? 2 : 0, plate, p);
-      stops.push({ x: entry.x + RIG.car.panel.x + RIG.car.panel.w / 2, project: p, car: entry });
-      // one or two plain cars before the next portfolio car (and one at the very end)
+      const entry = addCar('website', plate, p);
+      stops.push({ x: entry.x + CARS.website.panel.x + CARS.website.panel.w / 2, project: p, car: entry });
+      // one or two filler cars before the next website car (and one at the very end)
       const gap = idx === sitesTotal - 1 ? 1 : rand(1, 2);
-      for (let g = 0; g < gap; g++) addCar(pickVariant(), fillerPlate());
+      for (let g = 0; g < gap; g++) addCar(pickFiller(), null);
     });
 
-    const totalW = RIG.firstCarX + cars.length * RIG.pitch + 400;
+    const totalW = nextX + RIG.couple + 400;
     consist.style.width = px(totalW);
     consist.style.height = px(RIG.locoH);
 
     /* -- live embeds on the portfolio cars -- */
     const PREVIEW_W = 1280;
-    const previewScale = RIG.car.panel.w / PREVIEW_W;
-    const previewH = RIG.car.panel.h / previewScale;
+    const previewScale = CARS.website.panel.w / PREVIEW_W;
+    const previewH = CARS.website.panel.h / previewScale;
     let embedsLoaded = false;
 
     stops.forEach((s, i) => {
@@ -515,8 +583,23 @@
     let k = 0.2;
     let stageW = stage.clientWidth;
     let pairW = 1000;
+    let bgAspect = 4000 / 507;      // width ÷ height of the background; replaced by the real value once it loads
     let raf = 0;
     let dragMoved = false;
+
+    // Background: the image name comes from IMAGES.background. Its real
+    // proportions are read after it loads, so any size of image tiles correctly.
+    if (mountains) {
+      mountains.style.backgroundImage = `url("${ASSETS + IMAGES.background}")`;
+      const bg = new Image();
+      bg.onload = () => {
+        if (bg.naturalWidth && bg.naturalHeight) {
+          bgAspect = bg.naturalWidth / bg.naturalHeight;
+          fit();
+        }
+      };
+      bg.src = ASSETS + IMAGES.background;
+    }
 
     function paint(x) {
       cam = x;
@@ -529,13 +612,13 @@
     function fit() {
       stageW = stage.clientWidth;
       const carW = clamp(stageW * 0.8, 300, 900);
-      k = carW / RIG.car.w;
+      k = carW / CARS.website.w;
       const h = Math.ceil(RIG.locoH * k + BED + 18);
       stage.style.height = px(h);
       consist.style.bottom = px(BED - 6 - 32 * k);
       if (mountains) {
         const mh = Math.round(Math.min(h * 0.72, 420));
-        pairW = (4000 / 507) * mh;
+        pairW = bgAspect * mh;
         mountains.style.height = px(mh);
         mountains.style.width = px(stageW + pairW);
         mountains.style.backgroundSize = `${pairW}px ${mh}px`;
@@ -682,7 +765,7 @@
     }
 
     function open(stopEntry) {
-      if (isOpen || !stopEntry || !stopEntry.project || !stopEntry.project.url) return;
+      if (!root || isOpen || !stopEntry || !stopEntry.project || !stopEntry.project.url) return;
       current = stopEntry;
       isOpen = true;
       returnFocus = stopEntry.button || document.activeElement;
@@ -871,7 +954,26 @@
     });
   }
 
-  /* ---------- 10. BOOT ---------- */
+  /* ---------- 10. IMAGE CHECK ----------
+     Loads every file listed in IMAGES once. The train fades in when they are
+     all in (so it never pops in piece by piece), and any file that can't be
+     found is named in the browser console so you can fix the spelling. */
+  function checkImages() {
+    return Promise.all(Object.entries(IMAGES).map(([key, file]) => new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(true);
+      img.onerror = () => {
+        console.error(
+          `[Fullsteam] Can't load "${ASSETS + file}" (IMAGES.${key}). ` +
+          'Check the spelling, upper/lower case, and that the file is in the images/ folder.'
+        );
+        resolve(false);
+      };
+      img.src = ASSETS + file;
+    })));
+  }
+
+  /* ---------- 11. BOOT ---------- */
   function init() {
     initHeader();
     initClock();
@@ -879,6 +981,10 @@
     initHeroTrain();
     initYard();
     initForm();
+
+    const reveal = () => document.documentElement.classList.add('rig-ready');
+    checkImages().then(reveal);
+    setTimeout(reveal, 8000); // never leave the train hidden if an image is slow
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
