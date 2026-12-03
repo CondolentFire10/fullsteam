@@ -6,24 +6,27 @@
   <title>Fullsteam — Custom Web Design &amp; Management</title>
   <meta name="description" content="Fullsteam designs, builds, hosts, and maintains fast, modern custom websites for growing businesses. Zero bloated templates. Zero tech headaches.">
   <meta name="theme-color" content="#38BDF8">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23DC2626'/%3E%3Cpath d='M6 21c0-6 5-10 11-10h9v10z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <link rel="apple-touch-icon" href="images/logo.png">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&amp;family=Stardos+Stencil:wght@700&amp;family=Zilla+Slab:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+
+  <!-- Scopes the scroll-reveal "hidden" state to JS-enabled browsers only -->
   <script>document.documentElement.classList.add('js');</script>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="rig.css">
+  <!-- train.css MUST load after styles.css (locomotive rig, freight yard, viewer).
+       If you pasted its contents onto the end of styles.css, delete this line. -->
+  <link rel="stylesheet" href="train.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
+  <!-- Shared SVG symbols (logo + cloud). Rendered once, referenced with <use>. -->
   <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <symbol id="logo-mark" viewBox="0 0 44 28">
-      <path d="M1 9h11M3 14.5h9M0 20h12" stroke="#D97706" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-      <path d="M15 25C15 13 23 4 33 4h9v21z" fill="#DC2626"/>
-      <path d="M30 9h8v8H27c0-4 1-6 3-8z" fill="#F0F9FF"/>
-    </symbol>
+    <!-- Soft cloud (filled via CSS) -->
     <symbol id="cloud" viewBox="0 0 200 80">
       <circle cx="58" cy="46" r="22"/><circle cx="88" cy="34" r="28"/>
       <circle cx="126" cy="42" r="24"/><circle cx="154" cy="52" r="18"/>
@@ -31,10 +34,13 @@
     </symbol>
   </svg>
 
+  <!-- =====================================================================
+       HEADER
+       ===================================================================== -->
   <header class="site-header" id="site-header">
     <div class="wrap header__inner">
       <a class="brand" href="#top" aria-label="Fullsteam — back to top">
-        <svg class="brand__mark" width="40" height="26" aria-hidden="true" focusable="false"><use href="#logo-mark"/></svg>
+        <img class="brand__mark" src="images/logo.png" alt="" height="32">
         <span class="brand__word">FULLSTEAM</span>
       </a>
       <nav class="nav" aria-label="Primary">
@@ -46,6 +52,10 @@
   </header>
 
   <main id="main">
+
+    <!-- =================================================================
+         SECTION 1 — DAYLIGHT SKY HERO
+         ================================================================= -->
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero__clouds" aria-hidden="true">
         <svg class="cloud cloud--1" viewBox="0 0 200 80"><use href="#cloud"/></svg>
@@ -54,6 +64,7 @@
         <svg class="cloud cloud--4" viewBox="0 0 200 80"><use href="#cloud"/></svg>
         <svg class="cloud cloud--5" viewBox="0 0 200 80"><use href="#cloud"/></svg>
       </div>
+
       <div class="wrap hero__content">
         <p class="eyebrow">Custom Web Design &amp; Management</p>
         <h1 id="hero-title">Custom websites <span class="mark">built from scratch</span>—and managed so you don’t have to.</h1>
@@ -63,6 +74,8 @@
           <a class="link-arrow" href="#our-work">See Our Work <span aria-hidden="true">↓</span></a>
         </div>
       </div>
+
+      <!-- Distant ridge + rail. script.js builds the train into #hero-train. -->
       <div class="hero__horizon" aria-hidden="true">
         <svg class="hills" viewBox="0 0 1440 160" preserveAspectRatio="none" focusable="false">
           <path d="M0 90 C160 40 300 70 460 56 C640 40 760 96 960 70 C1140 46 1280 66 1440 40 L1440 160 L0 160Z" fill="#CFE8F6" opacity=".85"/>
@@ -71,11 +84,16 @@
         </svg>
         <div class="hero__rail"></div>
         <div class="hero__train" id="hero-train"></div>
+        <div class="hero__train hero__train--back" id="hero-train-2"></div>
       </div>
     </section>
 
+    <!-- =================================================================
+         SECTION 2 — STATION PLATFORM & DEPARTURE BOARD ("The Setup")
+         ================================================================= -->
     <section class="platform" id="how-it-works" aria-labelledby="board-title">
       <div class="platform__canopy" aria-hidden="true"></div>
+
       <div class="wrap platform__inner">
         <div class="board reveal">
           <div class="board__face">
@@ -86,28 +104,69 @@
                 <time class="board__clock" id="board-clock" datetime="">--:--</time>
               </div>
             </div>
-            <div class="board__cols" aria-hidden="true"><span>TRACK</span><span>SERVICE</span><span>STATUS</span></div>
+
+            <div class="board__cols" aria-hidden="true">
+              <span>TRACK</span><span>SERVICE</span><span>STATUS</span>
+            </div>
+
             <ol class="board__rows">
-              <li class="row"><span class="badge">TRACK 01</span><div class="row__body"><h3>CUSTOM BUILD FROM SCRATCH</h3><p>Every site is hand-coded for speed, mobile responsiveness, and clean SEO—no slow, bloated page builders.</p></div><span class="status status--live">NOW BOARDING</span></li>
-              <li class="row"><span class="badge">TRACK 02</span><div class="row__body"><h3>FAST TURNAROUND &amp; REVIEW</h3><p>You see progress quickly, request revisions directly, and launch with zero technical friction.</p></div><span class="status">ON TIME</span></li>
-              <li class="row"><span class="badge">TRACK 03</span><div class="row__body"><h3>FULL ONGOING MANAGEMENT</h3><p>Hosting, SSL security, uptime monitoring, and content updates are all handled for you every month.</p></div><span class="status">EVERY MONTH</span></li>
+              <li class="row">
+                <span class="badge">TRACK 01</span>
+                <div class="row__body">
+                  <h3>CUSTOM BUILD FROM SCRATCH</h3>
+                  <p>Every site is hand-coded for speed, mobile responsiveness, and clean SEO—no slow, bloated page builders.</p>
+                </div>
+                <span class="status status--live">NOW BOARDING</span>
+              </li>
+              <li class="row">
+                <span class="badge">TRACK 02</span>
+                <div class="row__body">
+                  <h3>FAST TURNAROUND &amp; REVIEW</h3>
+                  <p>You see progress quickly, request revisions directly, and launch with zero technical friction.</p>
+                </div>
+                <span class="status">ON TIME</span>
+              </li>
+              <li class="row">
+                <span class="badge">TRACK 03</span>
+                <div class="row__body">
+                  <h3>FULL ONGOING MANAGEMENT</h3>
+                  <p>Hosting, SSL security, uptime monitoring, and content updates are all handled for you every month.</p>
+                </div>
+                <span class="status">EVERY MONTH</span>
+              </li>
             </ol>
           </div>
         </div>
       </div>
+
       <div class="platform__edge" aria-hidden="true"></div>
     </section>
 
+    <!-- =================================================================
+         SECTION 3 — MAINLINE TRACK & INTERACTIVE TRAIN PORTFOLIO
+         script.js builds the whole train into #consist, fills #mountains
+         with your background image, and writes the detail cards into #info.
+         ================================================================= -->
     <section class="line" id="our-work" aria-labelledby="work-title">
       <div class="wrap line__head reveal">
         <p class="eyebrow eyebrow--center">Our Work</p>
-        <h2 class="section-title" id="work-title">One engine. Four very different destinations.</h2>
-        <p class="lede lede--sm">Ride the freight line past a few of the sites we’ve built. Tap Next, swipe, or use your arrow keys, and click a site to open it full screen.</p>
+        <h2 class="section-title" id="work-title">Four trains. Four very different destinations.</h2>
+        <p class="lede lede--sm">Ride through a few of the sites we’ve built. Tap Next, swipe, or use your arrow keys.</p>
       </div>
 
       <div class="stage" id="stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Featured website projects">
+        <div class="stage__clouds" aria-hidden="true">
+          <svg class="cloud cloud--s1" viewBox="0 0 200 80"><use href="#cloud"/></svg>
+          <svg class="cloud cloud--s2" viewBox="0 0 200 80"><use href="#cloud"/></svg>
+        </div>
+
+        <!-- Scrolling background (image set from IMAGES.background in script.js) -->
         <div class="mountains" id="mountains" aria-hidden="true"></div>
+
+        <!-- The locomotive and every freight car -->
         <div class="consist" id="consist"></div>
+
+        <!-- Rails, crossties and gravel ballast -->
         <div class="track" aria-hidden="true">
           <div class="track__ballast"></div>
           <div class="track__ties"></div>
@@ -115,23 +174,30 @@
         </div>
       </div>
 
+      <!-- Carousel controls -->
       <div class="wrap controls">
         <button class="btn btn--ghost" id="prev" type="button" aria-controls="stage"><span aria-hidden="true">←</span> Previous</button>
+
         <div class="indicator">
           <p class="counter" aria-hidden="true"><b id="counter-current">00</b> / 04</p>
           <div class="pills" role="group" aria-label="Choose a project">
-            <button class="pill" type="button" aria-label="Show project 1: Assetto Corsa Accelerator"></button>
-            <button class="pill" type="button" aria-label="Show project 2: Chad’s Custom Fishing Rods"></button>
-            <button class="pill" type="button" aria-label="Show project 3: CPB Website"></button>
-            <button class="pill" type="button" aria-label="Show project 4: Personal Engineering and Design Portfolio"></button>
+            <button class="pill" type="button" data-go="0" aria-label="Show project 1: Assetto Corsa Accelerator"></button>
+            <button class="pill" type="button" data-go="1" aria-label="Show project 2: Chad’s Custom Fishing Rods"></button>
+            <button class="pill" type="button" data-go="2" aria-label="Show project 3: CPB Website"></button>
+            <button class="pill" type="button" data-go="3" aria-label="Show project 4: Personal Engineering and Design Portfolio"></button>
           </div>
         </div>
-        <button class="btn btn--next" id="next" type="button" aria-controls="stage">Next Car <span aria-hidden="true">→</span></button>
+
+        <button class="btn btn--next" id="next" type="button" aria-controls="stage">Next Train <span aria-hidden="true">→</span></button>
       </div>
 
+      <!-- Detail cards are created by script.js from the PROJECTS list -->
       <div class="wrap info-wrap" id="info" aria-live="polite"></div>
     </section>
 
+    <!-- =================================================================
+         SECTION 4 — SUNLIT TERMINAL: REQUEST A QUOTE
+         ================================================================= -->
     <section class="quote" id="quote" aria-labelledby="quote-title">
       <div class="wrap quote__inner">
         <div class="quote__head reveal">
@@ -139,13 +205,37 @@
           <h2 class="section-title" id="quote-title">Ready to get your website moving at full steam?</h2>
           <p class="lede lede--sm">Tell us a bit about your business and we’ll send over a custom quote—no pressure, no tech jargon.</p>
         </div>
+
         <div class="quote__card reveal">
+          <!--
+            FORM WIRING:
+            Set FORM_CONFIG.endpoint in script.js to your Formspree URL
+            (https://formspree.io/f/xxxxxxx) or Web3Forms URL
+            (https://api.web3forms.com/submit + access_key in extraFields).
+          -->
           <form id="quote-form" class="quote__form" novalidate>
             <div class="form__grid">
-              <div class="field"><label for="f-name">Name <span class="req" aria-hidden="true">*</span></label><input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="err-name" placeholder="Jane Smith"><p class="field__error" id="err-name" aria-live="polite"></p></div>
-              <div class="field"><label for="f-business">Business Name <span class="req" aria-hidden="true">*</span></label><input id="f-business" name="business" type="text" autocomplete="organization" required aria-describedby="err-business" placeholder="Smith &amp; Co."><p class="field__error" id="err-business" aria-live="polite"></p></div>
-              <div class="field"><label for="f-email">Email Address <span class="req" aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="err-email" placeholder="you@yourbusiness.com"><p class="field__error" id="err-email" aria-live="polite"></p></div>
-              <div class="field"><label for="f-website">Current Website URL <span class="opt">(optional)</span></label><input id="f-website" name="website" type="text" inputmode="url" autocomplete="url" aria-describedby="err-website" placeholder="yourbusiness.com"><p class="field__error" id="err-website" aria-live="polite"></p></div>
+              <div class="field">
+                <label for="f-name">Name <span class="req" aria-hidden="true">*</span></label>
+                <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="err-name" placeholder="Jane Smith">
+                <p class="field__error" id="err-name" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="f-business">Business Name <span class="req" aria-hidden="true">*</span></label>
+                <input id="f-business" name="business" type="text" autocomplete="organization" required aria-describedby="err-business" placeholder="Smith &amp; Co.">
+                <p class="field__error" id="err-business" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="f-email">Email Address <span class="req" aria-hidden="true">*</span></label>
+                <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="err-email" placeholder="you@yourbusiness.com">
+                <p class="field__error" id="err-email" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="f-website">Current Website URL <span class="opt">(optional)</span></label>
+                <input id="f-website" name="website" type="text" inputmode="url" autocomplete="url" aria-describedby="err-website" placeholder="yourbusiness.com">
+                <p class="field__error" id="err-website" aria-live="polite"></p>
+              </div>
+
               <fieldset class="field field--full chips">
                 <legend>What do you need?</legend>
                 <div class="chips__row">
@@ -154,14 +244,26 @@
                   <label class="chip"><input type="radio" name="need" value="Build + Ongoing Management"><span>Build + Ongoing Management</span></label>
                 </div>
               </fieldset>
-              <div class="field field--full"><label for="f-notes">Brief Project Notes <span class="opt">(optional)</span></label><textarea id="f-notes" name="notes" rows="4" placeholder="What does your business do? What would a great new site help you achieve?"></textarea></div>
+
+              <div class="field field--full">
+                <label for="f-notes">Brief Project Notes <span class="opt">(optional)</span></label>
+                <textarea id="f-notes" name="notes" rows="4" placeholder="What does your business do? What would a great new site help you achieve?"></textarea>
+              </div>
+
+              <!-- Honeypot: real people never see or fill this (Formspree reads _gotcha) -->
               <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
             </div>
+
             <p class="form__status" id="form-status" role="alert" hidden></p>
+
             <button class="btn btn--signal btn--lg btn--block" id="submit-btn" type="submit"><span class="btn__label">Request a Quote</span> <span class="btn__arrow" aria-hidden="true">→</span></button>
           </form>
+
           <div class="quote__success" id="quote-success" hidden tabindex="-1" role="status">
-            <svg class="check" viewBox="0 0 52 52" width="72" height="72" aria-hidden="true" focusable="false"><circle class="check__ring" cx="26" cy="26" r="23" fill="none" stroke="#D97706" stroke-width="3"/><path class="check__tick" d="M15 27l8 8 14-16" fill="none" stroke="#DC2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="check" viewBox="0 0 52 52" width="72" height="72" aria-hidden="true" focusable="false">
+              <circle class="check__ring" cx="26" cy="26" r="23" fill="none" stroke="#D97706" stroke-width="3"/>
+              <path class="check__tick" d="M15 27l8 8 14-16" fill="none" stroke="#DC2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
             <h3>Request received!</h3>
             <p>We’ll review your info and follow up shortly.</p>
             <button class="btn btn--ghost" id="send-another" type="button">Send another request</button>
@@ -178,10 +280,12 @@
     </div>
   </footer>
 
-  <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true">
+  <!-- Full-screen site viewer. Must stay OUTSIDE header/main/footer
+       (script.js makes those inert while it is open). -->
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Project preview" hidden>
     <div class="viewer__bar">
-      <button class="btn btn--ink" id="viewer-back" type="button">← Back to the railyard</button>
-      <a class="btn btn--ghost" id="viewer-out" href="#" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>
+      <button class="btn btn--ink btn--sm" id="viewer-back" type="button"><span aria-hidden="true">←</span> Back to the train</button>
+      <a class="btn btn--ghost btn--sm" id="viewer-out" href="#" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>
     </div>
     <div class="viewer__frames" id="viewer-frames"></div>
   </div>
