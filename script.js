@@ -233,6 +233,9 @@
       width: nx(RIG.crosshead.w), height: nx(RIG.crosshead.h),
       left: nx(-RIG.crosshead.w / 2), top: nx(-RIG.crosshead.h / 2),
     });
+    crosshead.style.borderWidth = nx(8);
+    crosshead.style.borderRadius = nx(14);
+    crosshead.style.boxShadow = `inset 0 0 0 ${nx(4)} #5B5E70`;
     root.appendChild(crosshead);
 
     const coupling = picture(IMAGES.couplingRod, RIG.coupling.w, RIG.coupling.h, { left: 0, top: 0 });
@@ -308,10 +311,10 @@
         left: nx(C.panel.x), top: nx(C.panel.y), width: nx(C.panel.w), height: nx(C.panel.h),
       });
       if (plate) {
-        const p = make('div', 'plate');
-        const a = make('span', 'plate__top'); a.textContent = plate.top;
+        const p = make('div', 'plate', { gap: nx(34) });
+        const a = make('span', 'plate__top', { fontSize: nx(78) }); a.textContent = plate.top;
         const b = make('span', 'plate__main'); b.textContent = plate.main;
-        const c = make('span', 'plate__no'); c.textContent = plate.no;
+        const c = make('span', 'plate__no', { fontSize: nx(78) }); c.textContent = plate.no;
         if (plate.mainSize) b.style.fontSize = nx(plate.mainSize);
         p.append(a, b, c);
         panel.appendChild(p);
@@ -597,6 +600,8 @@
       btn.setAttribute('aria-label', `Open ${s.project.title} full screen`);
       btn.tabIndex = -1;
       const hint = make('span', 'car__hint');
+      hint.style.fontSize = nx(150);                                   // sized here (not in CSS) so it always matches the rig scale
+      hint.style.boxShadow = `0 0 0 ${nx(10)} rgba(255, 255, 255, .85)`;
       hint.setAttribute('aria-hidden', 'true');
       btn.appendChild(hint);
       btn.addEventListener('click', () => {
