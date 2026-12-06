@@ -69,51 +69,65 @@
         </div>
       </div>
 
-      <!-- Distant ridge + track. script.js builds the trains into #hero-train and #hero-train-2. -->
+      <!-- Scenery (landscape.webp, with its own track) and the two hero trains.
+           script.js builds the trains into #hero-train and #hero-train-2. -->
       <div class="hero__horizon" aria-hidden="true">
-        <svg class="hills" viewBox="0 0 1440 160" preserveAspectRatio="none" focusable="false">
-          <path d="M0 90 C160 40 300 70 460 56 C640 40 760 96 960 70 C1140 46 1280 66 1440 40 L1440 160 L0 160Z" fill="#CFE8F6" opacity=".85"/>
-          <path d="M0 118 C200 84 360 110 560 96 C760 84 920 126 1120 104 C1260 90 1360 98 1440 86 L1440 160 L0 160Z" fill="#DCEFF0"/>
-          <path d="M0 142 C240 120 420 144 700 132 C960 120 1180 146 1440 128 L1440 160 L0 160Z" fill="#E8F3EC"/>
-        </svg>
-        <div class="hero__rail"></div>
+        <div class="hero__land"><img src="images/landscape.webp" alt=""></div>
         <div class="hero__train" id="hero-train"></div>
         <div class="hero__train hero__train--back" id="hero-train-2"></div>
       </div>
     </section>
 
-    <!-- SECTION 2 — HOW IT WORKS -->
-    <section class="process" id="how-it-works" aria-labelledby="process-title">
-      <div class="wrap process__inner">
-        <div class="process__head reveal">
-          <p class="eyebrow">How it works</p>
-          <h2 class="section-title" id="process-title">You get a website. We keep it running.</h2>
-        </div>
+    <!-- SECTION 2 — STATION PLATFORM & DEPARTURE BOARD ("The Setup") -->
+    <section class="platform" id="how-it-works" aria-labelledby="board-title">
+      <div class="platform__canopy" aria-hidden="true"></div>
 
-        <ol class="process__list reveal">
-          <li>
-            <span class="process__n" aria-hidden="true">1</span>
-            <div>
-              <h3>Built by hand, from scratch</h3>
-              <p>No page builders and no templates. Every site is coded to load fast, work on phones, and get found on search.</p>
+      <div class="wrap platform__inner">
+        <div class="board reveal">
+          <div class="board__face">
+            <div class="board__bar">
+              <h2 class="board__title" id="board-title">SERVICE SCHEDULE · HOW WE WORK</h2>
+              <div class="board__meta">
+                <span class="board__plat">PLATFORM 1</span>
+                <time class="board__clock" id="board-clock" datetime="">--:--</time>
+              </div>
             </div>
-          </li>
-          <li>
-            <span class="process__n" aria-hidden="true">2</span>
-            <div>
-              <h3>You see it early and often</h3>
-              <p>Check progress as it comes together, ask for changes directly, and launch without touching any technical settings.</p>
+
+            <div class="board__cols" aria-hidden="true">
+              <span>TRACK</span><span>SERVICE</span><span>STATUS</span>
             </div>
-          </li>
-          <li>
-            <span class="process__n" aria-hidden="true">3</span>
-            <div>
-              <h3>We run it after launch</h3>
-              <p>Hosting, SSL, uptime monitoring, and content updates are handled every month, so you never have to think about them.</p>
-            </div>
-          </li>
-        </ol>
+
+            <ol class="board__rows">
+              <li class="row">
+                <span class="badge">TRACK 01</span>
+                <div class="row__body">
+                  <h3>CUSTOM BUILD FROM SCRATCH</h3>
+                  <p>Every site is hand-coded for speed, mobile responsiveness, and clean SEO—no slow, bloated page builders.</p>
+                </div>
+                <span class="status status--live">NOW BOARDING</span>
+              </li>
+              <li class="row">
+                <span class="badge">TRACK 02</span>
+                <div class="row__body">
+                  <h3>FAST TURNAROUND &amp; REVIEW</h3>
+                  <p>You see progress quickly, request revisions directly, and launch with zero technical friction.</p>
+                </div>
+                <span class="status">ON TIME</span>
+              </li>
+              <li class="row">
+                <span class="badge">TRACK 03</span>
+                <div class="row__body">
+                  <h3>FULL ONGOING MANAGEMENT</h3>
+                  <p>Hosting, SSL security, uptime monitoring, and content updates are all handled for you every month.</p>
+                </div>
+                <span class="status">EVERY MONTH</span>
+              </li>
+            </ol>
+          </div>
+        </div>
       </div>
+
+      <div class="platform__edge" aria-hidden="true"></div>
     </section>
 
     <!-- SECTION 3 — TRAIN PORTFOLIO
@@ -123,7 +137,7 @@
       <div class="wrap line__head reveal">
         <p class="eyebrow eyebrow--center">Our Work</p>
         <h2 class="section-title" id="work-title">Four trains. Four very different destinations.</h2>
-        <p class="lede lede--sm">Ride through a few of the sites we’ve built. Tap Next, swipe, or use your arrow keys.</p>
+        <p class="lede lede--sm">Ride through a few of the sites we’ve built. Tap Next, swipe, or use your arrow keys, and click any site on the train to open it full screen.</p>
       </div>
 
       <div class="stage" id="stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Featured website projects">
@@ -135,11 +149,7 @@
         <div class="mountains" id="mountains" aria-hidden="true"></div>
         <div class="consist" id="consist"></div>
 
-        <div class="track" aria-hidden="true">
-          <div class="track__ballast"></div>
-          <div class="track__ties"></div>
-          <div class="track__rail"></div>
-        </div>
+        <div class="track" aria-hidden="true"></div>
       </div>
 
       <div class="wrap deck-wrap">
