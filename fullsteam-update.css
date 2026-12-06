@@ -86,3 +86,15 @@
 .status { font: 600 1.02rem "Barlow Condensed", Impact, sans-serif; letter-spacing: .14em; color: #EAF0F6; }
 .status::before { background: #7F8CA3; }
 .status--live::before { background: #4ADE80; }
+
+/* ---------- D. Screenshot sites (CPB): whole image visible on the car, big view in the viewer ---------- */
+.panel__img { object-fit: contain; object-position: center; }
+.viewer__bar { align-items: center; }
+.viewer__note {
+  font: 600 .85rem/1 var(--font-mono); color: var(--brass-ink); background: var(--brass-bg);
+  border: 1px solid #FCD34D; border-radius: 999px; padding: .75em 1.1em; white-space: nowrap;
+}
+.viewer__shot { position: absolute; inset: 0; overflow: auto; display: grid; place-items: center; padding: 68px 16px 16px; background: #0B0F14; }
+.viewer__shot[hidden] { display: none; }
+.viewer__shot img { display: block; max-width: 100%; max-height: calc(100vh - 84px); max-height: calc(100dvh - 84px); width: auto; height: auto; object-fit: contain; border-radius: 10px; box-shadow: 0 20px 60px -20px rgba(0, 0, 0, .7); }
+@media (max-width: 640px) { .viewer__bar { flex-wrap: wrap; right: 14px; } }
