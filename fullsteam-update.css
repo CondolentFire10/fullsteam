@@ -41,7 +41,7 @@
 .puff:nth-child(3n) { --drift: calc(900px * var(--sc, 1)); }
 .puff:nth-child(3n + 1) { --drift: calc(1250px * var(--sc, 1)); }
 @keyframes puff-x    { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--drift, calc(1050px * var(--sc, 1))), 0, 0); } }
-@keyframes puff-y    { from { transform: translate3d(0, 0, 0) scale(.7); } to { transform: translate3d(0, calc(-650px * var(--sc, 1)), 0) scale(1.5); } }
+@keyframes puff-y    { from { transform: translate3d(0, 0, 0) scale(.7); } to { transform: translate3d(0, calc(-650px * var(--sc, 1)), 0) scale(2.3, 1.8); } }
 @keyframes puff-fade { 0%, 45% { opacity: .96; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .steam { display: none; } }
 
