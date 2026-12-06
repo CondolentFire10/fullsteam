@@ -2,7 +2,7 @@
    FULLSTEAM — script.js
    Zero dependencies. Sections:
    0 Config (form, projects, IMAGE FILE NAMES) · 1 Helpers
-   2 Train rig (engine, rods, steam, cars) · 3 Header · 4 Booth clock
+   2 Train rig (engine, rods, steam, cars) · 3 Header · 4 Board clock
    5 Scroll reveal · 6 Hero train · 7 Freight-yard carousel (looping)
    8 Full-screen viewer · 9 Quote form · 10 Image check · 11 Boot
    ===================================================================== */
@@ -332,16 +332,14 @@
     update();
   }
 
-  /* ---------- 4. TICKET-BOOTH CLOCK (real local time) ---------- */
+  /* ---------- 4. DEPARTURE-BOARD CLOCK ---------- */
   function initClock() {
-    const hourHand = $('#clock-h');
-    const minHand = $('#clock-m');
-    if (!hourHand || !minHand) return;
+    const clock = $('#board-clock');
+    if (!clock) return;
     const tick = () => {
       const d = new Date();
-      const m = d.getMinutes();
-      minHand.setAttribute('transform', `rotate(${m * 6} 240 98)`);
-      hourHand.setAttribute('transform', `rotate(${(d.getHours() % 12) * 30 + m / 2} 240 98)`);
+      clock.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      clock.dateTime = d.toISOString();
     };
     tick();
     setInterval(tick, 15000);
