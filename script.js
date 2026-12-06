@@ -38,13 +38,16 @@
     mainRod:     'rod-main.webp',     //  248 ×   17  rod to the middle drive wheel
     // cars (bodies only, no wheels)
     tender:      'tender.webp',       // 1429 ×  655  car right behind the engine
-    log:         'log.webp',          // 4466 × 2047  log car
-    passenger:   'passenger.webp',    // 4466 × 2047  passenger car
-    freight:     'freight.webp',      // 4466 × 2047  freight car
-    website:     'website.webp',      // 4466 × 2047  car that carries a portfolio site
+    log:         'log.webp',          // 1827 ×  389  log car
+    empty:       'empty.webp',        // 1827 ×  361  empty open car
+    passenger:   'passenger.webp',    // 1995 ×  686  passenger car
+    webcar:      'webcar.webp',       // 1822 ×  732  car that carries a portfolio site
+    caboose:     'caboose.webp',      // 1822 ×  926  last car of every train
     carWheel:    'wheel-car.webp',    //  510 ×  510  car wheel (4 per car)
     // scenery + brand
-    background:  'mountains.webp',    // any size; must tile seamlessly left-to-right
+    background:  'mountains.webp',    // carousel backdrop; must tile seamlessly left-to-right
+    track:       'track-tile.webp',   //  859 ×   36  seamless track strip (made from track.webp)
+    landscape:   'landscape.webp',    // 2195 ×  547  hero scenery (used from styles.css)
     logo:        'icon.png',          // nav icon + favicon (used in index.html)
     // project screenshots (for sites that can't be embedded live)
     cpb:         'CPB.png',
@@ -141,15 +144,37 @@
     firstCarX: 5938 - 50,             // first car sits one overlap in front of the engine's rear buffers
   };
 
-  const CAR_BASE = { w: 4466, h: 2047, dy: 398, bogieX: [560, 3861], wheelGap: 500, wheelR: 236, wheelY: 2532 };
-  const CARS = {
-    tender:    { ...CAR_BASE, image: IMAGES.tender },
-    log:       { ...CAR_BASE, image: IMAGES.log },
-    passenger: { ...CAR_BASE, image: IMAGES.passenger },
-    freight:   { ...CAR_BASE, image: IMAGES.freight },
-    website:   { ...CAR_BASE, image: IMAGES.website, panel: { x: 463, y: 881 + 398, w: 3458, h: 694 } },
+  /* Car art is drawn at RS (3.125 native px per art px), the same scale as the
+     rods. For every car we measured, in art pixels:
+       ref     bottom edge of the wheel trucks
+       trucks  x of the centre of each truck (a pair of wheels goes under each)
+     The wheel centre sits 30 art px below the truck bottom, so the car is
+     lowered until its wheels touch the ground line for every car type. */
+  const GROUND = 2768, WHEEL_R = 236, WHEEL_Y = GROUND - WHEEL_R;
+  const CAR_DEFS = {
+    tender:    { image: IMAGES.tender,    w: 1429, h: 655, ref: 653, trucks: [179, 1235.5] },
+    log:       { image: IMAGES.log,       w: 1827, h: 389, ref: 387, trucks: [197, 1633.5] },
+    empty:     { image: IMAGES.empty,     w: 1827, h: 361, ref: 359, trucks: [197, 1633.5] },
+    passenger: { image: IMAGES.passenger, w: 1995, h: 686, ref: 644, trucks: [195, 1802] },
+    caboose:   { image: IMAGES.caboose,   w: 1822, h: 926, ref: 920, trucks: [176, 1640] },
+    // the portfolio car; `panel` is where the live site shows (art px)
+    webcar:    { image: IMAGES.webcar,    w: 1822, h: 732, ref: 730, trucks: [192, 1628.5],
+                 panel: { x: 130, y: 95, w: 1560, h: 515 } },
   };
-  const FILLERS = ['log', 'passenger', 'freight'];
+  const CARS = {};
+  Object.entries(CAR_DEFS).forEach(([kind, d]) => {
+    CARS[kind] = {
+      image: d.image, w: d.w * RS, h: d.h * RS,
+      dy: GROUND - (d.ref + 30) * RS - WHEEL_R,        // image top so the wheels land on the ground
+      bogieX: d.trucks.map((x) => x * RS), wheelGap: 500, wheelR: WHEEL_R, wheelY: WHEEL_Y,
+      panel: d.panel ? { x: d.panel.x * RS, y: 0, w: d.panel.w * RS, h: d.panel.h * RS, ay: d.panel.y } : null,
+    };
+    if (CARS[kind].panel) CARS[kind].panel.y = CARS[kind].dy + d.panel.y * RS;
+  });
+  // Plain cars that can sit between portfolio cars in the carousel
+  const FILLERS = ['log', 'empty', 'passenger'];
+  // What a hero train can haul between its tender and caboose (one type per train)
+  const CARGO = ['passenger', 'empty', 'log', 'webcar'];
 
   function buildLoco() {
     const D = RIG.driver;
@@ -233,8 +258,8 @@
     return { root, set };
   }
 
-  /* A car of one kind: 'tender', 'log', 'passenger', 'freight' or 'website'.
-     Only 'website' cars have a panel. `plate` is { top, main, no } lettering
+  /* A car of one kind: 'tender', 'log', 'empty', 'passenger', 'caboose' or 'webcar'.
+     Only 'webcar' cars have a panel. `plate` is { top, main, no } lettering
      for that panel, or null. */
   function buildCar(kind, plate) {
     const C = CARS[kind];
@@ -324,41 +349,60 @@
   }
 
   /* ---------- 6. HERO TRAINS ----------
-     Two trains share the hero rail and take turns (see train.css). Position
-     is a CSS animation; wheels and rods are turned from here. */
+     Two trains share the hero track and take turns (see train.css). Each is
+     engine + tender + three cars of ONE random cargo type + caboose. Position
+     is a CSS animation; wheels and rods are turned from here. When a train is
+     off screen at the end of its loop it is rebuilt with a new random cargo. */
   const HERO_PASS_SECONDS = 46;   // must match the 92 s cycle in train.css
+  const pickCargo = () => CARGO[Math.floor(Math.random() * CARGO.length)];
 
-  function buildHeroTrain(host, carKind, mirrored) {
-    const strip = make('div', 'rigstrip');
-    const loco = buildLoco();
-    strip.appendChild(loco.root);
+  function createHeroTrain(host, mirrored) {
+    let strip, loco, cars, total;
+    let k = 0.04;
+    let speed = 1;
 
-    const kinds = ['tender', carKind, carKind, carKind];
-    const cars = [];
-    let x = RIG.firstCarX;
-    kinds.forEach((kind) => {
-      const c = buildCar(kind, null);
-      c.root.style.left = px(x);
-      strip.appendChild(c.root);
-      cars.push(c);
-      x += c.w - RIG.couple;
-    });
-    const total = x + RIG.couple;
-    strip.style.width = px(total);
-    strip.style.height = px(RIG.locoH);
-    host.appendChild(strip);
+    function build() {
+      host.textContent = '';
+      strip = make('div', 'rigstrip');
+      loco = buildLoco();
+      strip.appendChild(loco.root);
 
-    const fit = (k) => {
+      const cargo = pickCargo();
+      const kinds = ['tender', cargo, cargo, cargo, 'caboose'];
+      cars = [];
+      let x = RIG.firstCarX;
+      kinds.forEach((kind) => {
+        const c = buildCar(kind, null);
+        c.root.style.left = px(x);
+        strip.appendChild(c.root);
+        cars.push(c);
+        x += c.w - RIG.couple;
+      });
+      total = x + RIG.couple;
+      strip.style.width = px(total);
+      strip.style.height = px(RIG.locoH);
+      host.appendChild(strip);
+    }
+
+    function fit(kk) {
+      if (kk) k = kk;
       strip.style.transform = mirrored
         ? `translateX(${total * k}px) scale(${-k}, ${k})`
         : `scale(${k})`;
       strip.style.bottom = px(-32 * k);
       host.style.width = px(total * k);
       host.style.height = px(RIG.locoH * k);
-      return (window.innerWidth + 1.1 * total * k) / HERO_PASS_SECONDS / k;
+      speed = (window.innerWidth + 1.1 * total * k) / HERO_PASS_SECONDS / k;
+      return speed;
+    }
+
+    build();
+    return {
+      fit,
+      get speed() { return speed; },
+      paint(d) { loco.set(d); cars.forEach((c) => c.set(d)); },
+      rebuild() { build(); fit(); },
     };
-    const paint = (d) => { loco.set(d); cars.forEach((c) => c.set(d)); };
-    return { fit, paint };
   }
 
   function initHeroTrain() {
@@ -367,20 +411,26 @@
     const hostB = $('#hero-train-2');
     if (!hero || !hostA) return;
 
-    const trains = [buildHeroTrain(hostA, 'passenger', false)];
-    if (hostB) trains.push(buildHeroTrain(hostB, 'log', true));
+    const trains = [createHeroTrain(hostA, false)];
+    if (hostB) trains.push(createHeroTrain(hostB, true));
 
-    let speeds = [];
     const fit = () => {
       const k = window.innerWidth < 640 ? 0.026 : window.innerWidth < 1100 ? 0.033 : 0.04;
-      speeds = trains.map((t) => t.fit(k));
+      trains.forEach((t) => t.fit(k));
     };
     fit();
     window.addEventListener('resize', fit, { passive: true });
 
-    const paintAll = (secs) => trains.forEach((t, i) => t.paint(secs * speeds[i]));
+    const paintAll = (secs) => trains.forEach((t) => t.paint(secs * t.speed));
     paintAll(0);
     if (reduceMotion.matches) return;
+
+    // new random cargo each time a train has left the screen and starts over
+    [hostA, hostB].forEach((host, i) => {
+      host?.addEventListener('animationiteration', (e) => {
+        if (e.target === host && trains[i]) trains[i].rebuild();
+      });
+    });
 
     let visible = true;
     let raf = 0;
@@ -400,12 +450,13 @@
   }
 
   /* ---------- 7. FREIGHT-YARD CAROUSEL (LOOPING) ----------
-     One long train: engine, tender, then website cars separated by plain
-     cars. To loop, a copy of website car 1 (the "loop car") is parked after
-     the last car, with the same plain cars on both sides as the real one.
-     Going Next from the last site pans to the loop car, then the camera
-     silently jumps to the real car 1 (the view is identical). Previous from
-     site 1 does the same in reverse. */
+     One long train: engine, tender, portfolio cars separated by plain cars,
+     then the caboose. After the caboose there is empty track, then the front
+     of the train again (a second engine, tender and copy of site 1). Going
+     Next from the last site rides all the way out: the caboose drives off,
+     the track is empty for a moment, and the front of the train rolls in
+     with site 1. The camera then silently jumps to the real site 1 (the view
+     is identical). Previous from site 1 does the same in reverse. */
   let openViewer = () => {};
 
   function initYard() {
@@ -415,7 +466,9 @@
     const infoWrap = $('#info');
     if (!stage || !consist) return;
 
-    const BED = 64;
+    const BED = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bed-h')) || 56;
+    const WORLD_GAP = 12500;       // empty track between the caboose and the next engine (native px)
+    const MAX_SPIN = 52;           // most the wheels may roll per frame (native px): stops them blurring
     const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
     /* -- build the consist -- */
@@ -444,7 +497,7 @@
       return lastFiller;
     };
 
-    // A website car for project p; returns the stop entry (x = centre of its panel)
+    // A portfolio car for project p; returns the stop entry (x = centre of its panel)
     const addSite = (p, n) => {
       const plate = (p.url || p.image) ? null : {
         top: 'ARRIVING SOON',
@@ -452,7 +505,7 @@
         no: 'FULLSTEAM',
         mainSize: p.title.length > 22 ? 150 : 190,
       };
-      const car = addCar('website', plate);
+      const car = addCar('webcar', plate);
       if (p.image && !p.url) {
         const img = make('img', 'panel__img');
         img.src = ASSETS + p.image;
@@ -460,7 +513,7 @@
         img.draggable = false;
         car.api.panel.appendChild(img);
       }
-      return { x: car.x + CARS.website.panel.x + CARS.website.panel.w / 2, project: p, car, n };
+      return { x: car.x + CARS.webcar.panel.x + CARS.webcar.panel.w / 2, project: p, car, n };
     };
 
     // The plain cars after the last site are also the ones in front of site 1,
@@ -474,7 +527,16 @@
       stops.push(addSite(p, idx + 1));
       gaps[idx].forEach((k) => addCar(k, null));
     });
-    // loop car: a copy of site 1, followed by the same plain cars
+    addCar('caboose', null);
+
+    // ...empty track, then the front of the train again
+    const offsetB = nextX + WORLD_GAP;
+    const loco2 = buildLoco();
+    loco2.root.style.left = px(offsetB);
+    consist.appendChild(loco2.root);
+    nextX = offsetB + RIG.firstCarX;
+    addCar('tender', null);
+    lastGap.forEach((k) => addCar(k, null));
     const loopStop = addSite(PROJECTS[0], 1);
     loopStop.dup = true;
     gaps[0].forEach((k) => addCar(k, null));
@@ -486,41 +548,43 @@
 
     /* -- live embeds / click targets on the portfolio cars -- */
     const PREVIEW_W = 1280;
-    const previewScale = CARS.website.panel.w / PREVIEW_W;
-    const previewH = CARS.website.panel.h / previewScale;
+    const previewScale = CARS.webcar.panel.w / PREVIEW_W;
+    const previewH = CARS.webcar.panel.h / previewScale;
     let embedsLoaded = false;
     const siteStops = stops.concat(loopStop).filter((s) => s.project);
 
     siteStops.forEach((s) => {
       const panel = s.car.api.panel;
-      if (s.project.url) {
-        const wrap = make('div', 'embed');
-        const frame = document.createElement('iframe');
-        frame.className = 'embed__frame';
-        frame.title = s.project.title + ' (live preview)';
-        frame.tabIndex = -1;
-        frame.setAttribute('aria-hidden', 'true');
-        frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
-        frame.style.width = px(PREVIEW_W);
-        frame.style.height = px(previewH);
-        frame.style.transform = `scale(${previewScale})`;
-        wrap.appendChild(frame);
-        panel.appendChild(wrap);
-        s.frame = frame;
+      if (!s.project.url) return;
+      const wrap = make('div', 'embed');
+      const frame = document.createElement('iframe');
+      frame.className = 'embed__frame';
+      frame.title = s.project.title + ' (live preview)';
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+      frame.style.width = px(PREVIEW_W);
+      frame.style.height = px(previewH);
+      frame.style.transform = `scale(${previewScale})`;
+      wrap.appendChild(frame);
+      panel.appendChild(wrap);
+      s.frame = frame;
 
-        const btn = make('button', 'car__open');
-        btn.type = 'button';
-        btn.setAttribute('aria-label', `Open ${s.project.title} full screen`);
-        btn.title = 'Click to open full screen';
-        btn.tabIndex = -1;
-        btn.addEventListener('click', () => {
-          if (dragMoved || wrapping) return;
-          if (stop !== s.n) goTo(s.n);
-          else openViewer(stops[s.n]);
-        });
-        panel.appendChild(btn);
-        s.button = btn;
-      }
+      const btn = make('button', 'car__open');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', `Open ${s.project.title} full screen`);
+      btn.tabIndex = -1;
+      const hint = make('span', 'car__hint');
+      hint.setAttribute('aria-hidden', 'true');
+      btn.appendChild(hint);
+      btn.addEventListener('click', () => {
+        if (dragMoved || wrapping) return;
+        if (stop !== s.n) goTo(s.n);
+        else openViewer(stops[s.n]);
+      });
+      panel.appendChild(btn);
+      s.button = btn;
+      s.hint = hint;
     });
 
     function loadEmbeds() {
@@ -548,7 +612,7 @@
       if (!s.project) {
         h.textContent = 'Fullsteam Engine No. 1';
         ['Hand-coded', 'Fully managed'].forEach((t) => { const li = document.createElement('li'); li.textContent = t; tags.appendChild(li); });
-        p.textContent = 'Every site on this line is pulled by the same engine. Press Next Train to start the ride.';
+        p.textContent = 'Every site on this line is pulled by the same engine. Press Next to start the ride, then click any site on the train to open it full screen.';
       } else {
         h.textContent = s.project.title;
         if (s.project.short) { const sm = document.createElement('small'); sm.textContent = ' ' + s.project.short; h.appendChild(sm); }
@@ -582,13 +646,15 @@
 
     let stop = 0;                    // logical stop: 0 = engine, 1..4 = sites
     let cam = stops[0].x;
+    let lastX = cam;
+    let wheelD = 0;                  // distance the wheels have rolled (rate-limited, see MAX_SPIN)
     let k = 0.2;
     let stageW = stage.clientWidth;
     let pairW = 1000;
     let bgAspect = 4000 / 507;
     let raf = 0;
     let dragMoved = false;
-    let wrapping = false;            // true while panning onto the loop car
+    let wrapping = false;            // true while riding out to the second front of the train
 
     if (mountains) {
       mountains.style.backgroundImage = `url("${ASSETS + IMAGES.background}")`;
@@ -602,21 +668,25 @@
       bg.src = ASSETS + IMAGES.background;
     }
 
-    function paint(x) {
+    // snap = true moves the camera without turning the wheels (jumps, resizes)
+    function paint(x, snap) {
+      if (!snap) wheelD += clamp(x - lastX, -MAX_SPIN, MAX_SPIN);
+      lastX = x;
       cam = x;
       consist.style.transform = `translate3d(${stageW / 2 - x * k}px,0,0) scale(${k})`;
-      loco.set(x);
-      cars.forEach((c) => c.api.set(x));
+      loco.set(wheelD);
+      loco2.set(wheelD);
+      cars.forEach((c) => c.api.set(wheelD));
       if (mountains) mountains.style.transform = `translate3d(${-((x * k * 0.1) % pairW)}px,0,0)`;
     }
 
     function fit() {
       stageW = stage.clientWidth;
       const carW = clamp(stageW * 0.8, 300, 900);
-      k = carW / CARS.website.w;
+      k = carW / CARS.webcar.w;
       const h = Math.ceil(RIG.locoH * k + BED + 18);
       stage.style.height = px(h);
-      consist.style.bottom = px(BED - 6 - 32 * k);
+      consist.style.bottom = px(BED - 3 - 32 * k);
       if (mountains) {
         const mh = Math.round(Math.min(h * 0.72, 420));
         pairW = bgAspect * mh;
@@ -624,7 +694,7 @@
         mountains.style.width = px(stageW + pairW);
         mountains.style.backgroundSize = `${pairW}px ${mh}px`;
       }
-      paint(raf ? cam : (wrapping ? loopStop.x : stops[stop].x));
+      paint(raf ? cam : (wrapping ? loopStop.x : stops[stop].x), true);
     }
 
     function updateUI() {
@@ -638,21 +708,25 @@
       if (counter) counter.textContent = pad(stop);
       if (prevBtn) prevBtn.disabled = stop === 0;
       if (nextBtn) nextBtn.disabled = false;
-      siteStops.forEach((s) => { if (s.button) s.button.tabIndex = (!s.dup && s.n === stop) ? 0 : -1; });
+      siteStops.forEach((s) => {
+        const here = s.n === stop;
+        if (s.button) s.button.tabIndex = (!s.dup && here) ? 0 : -1;
+        if (s.hint) s.hint.textContent = here ? 'Click to view full screen ⤢' : 'Click to ride here →';
+      });
       const cur = stops[stop].project;
       stage.classList.toggle('at-site', !!(cur && cur.url));
     }
 
-    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const ease = (t) => 0.5 - Math.cos(Math.PI * t) / 2;   // gentle sine in/out
 
-    // Pan the camera to x, then call done()
-    function animateTo(to, done) {
+    // Pan the camera to x, then call done(). Duration scales with distance.
+    function animateTo(to, done, long) {
       cancelAnimationFrame(raf);
       raf = 0;
       const from = cam;
-      if (reduceMotion.matches) { paint(to); if (done) done(); return; }
-      const dist = Math.abs(to - from);
-      const dur = clamp(650 + (dist * k) / 2.3, 1100, 2400);
+      if (reduceMotion.matches) { paint(to, true); if (done) done(); return; }
+      const distPx = Math.abs(to - from) * k;
+      const dur = long ? clamp(distPx / 1.25, 2500, 6000) : clamp(900 + distPx / 1.6, 1400, 3200);
       const t0 = performance.now();
       stage.classList.add('is-moving');
       const step = (now) => {
@@ -670,24 +744,24 @@
       if (i === stop && !instant) return;
       stop = i;
       updateUI();
-      if (instant) { cancelAnimationFrame(raf); raf = 0; paint(stops[i].x); return; }
+      if (instant) { cancelAnimationFrame(raf); raf = 0; paint(stops[i].x, true); return; }
       animateTo(stops[i].x);
     }
 
-    // Next: from the last site, ride on to the loop car, then jump to site 1.
+    // Next: from the last site, ride out past the caboose to the front of the train again.
     function next() {
       if (wrapping) return;
       if (stop === LAST) {
         wrapping = true;
         stop = 1;
         updateUI();
-        animateTo(loopStop.x, () => { paint(stops[1].x); wrapping = false; });
+        animateTo(loopStop.x, () => { paint(stops[1].x, true); wrapping = false; }, true);
       } else {
         goTo(stop + 1);
       }
     }
 
-    // Previous: from site 1, jump to the loop car, then ride back to the last site.
+    // Previous: from site 1, start at the second front of the train and ride back to the last site.
     function prev() {
       if (wrapping) return;
       if (stop === 1) {
@@ -695,8 +769,8 @@
         updateUI();
         cancelAnimationFrame(raf);
         raf = 0;
-        paint(loopStop.x);
-        animateTo(stops[LAST].x);
+        paint(loopStop.x, true);
+        animateTo(stops[LAST].x, null, true);
       } else {
         goTo(stop - 1);
       }
