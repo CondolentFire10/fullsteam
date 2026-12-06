@@ -102,7 +102,17 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const TAU = Math.PI * 2;
-  const px = (n) => n + 'px';
+  const px = (n) => n + 'px';   // real screen px
+
+  /* PHONE-CRASH FIX. The artwork is huge (the engine is 5938 px wide). Building the whole rig
+     at that size and scaling it down with one transform makes phone browsers allocate enormous
+     graphics layers (especially at 3x pixel density) and the tab dies with "A problem repeatedly
+     occurred". So everything is now built at SC (quarter) size and scaled up by k/SC instead.
+     nx() turns native artwork px into rig px. Visually nothing changes. */
+  const SC = 0.25;
+  const nx = (n) => (n * SC) + 'px';
+  // Phones/tablets: fewer simultaneous heavy things (one hero train, one live iframe at a time)
+  const LITE = window.matchMedia('(max-width: 820px), (pointer: coarse)').matches;
 
   function make(tag, cls, css) {
     const e = document.createElement(tag);
@@ -119,7 +129,7 @@
     i.height = h;
     i.draggable = false;
     i.decoding = 'async';
-    Object.assign(i.style, { width: px(w), height: px(h) }, css);
+    Object.assign(i.style, { width: nx(w), height: nx(h) }, css);
     return i;
   }
 
@@ -180,7 +190,7 @@
     '</svg>';
 
   function buildSteam() {
-    const steam = make('div', 'steam', { left: px(RIG.chimney.x), top: px(RIG.chimney.y) });
+    const steam = make('div', 'steam', { left: nx(RIG.chimney.x), top: nx(RIG.chimney.y) });
     for (let i = 0; i < RIG.puffs; i++) {
       const p = make('div', 'puff');
       p.style.setProperty('--i', i);
@@ -192,36 +202,36 @@
 
   function buildLoco() {
     const D = RIG.driver;
-    const root = make('div', 'loco', { width: px(RIG.locoW), height: px(RIG.locoH) });
+    const root = make('div', 'loco', { width: nx(RIG.locoW), height: nx(RIG.locoH) });
     root.appendChild(buildSteam());   // BEFORE the body, so the engine paints over it and smoke rises out of the stack
     root.appendChild(picture(IMAGES.locoBody, RIG.locoW, RIG.bodyH, { left: 0, top: 0 }));
 
     const pony = picture(IMAGES.ponyWheel, RIG.pony.r * 2, RIG.pony.r * 2, {
-      left: px(RIG.pony.x - RIG.pony.r), top: px(RIG.pony.y - RIG.pony.r),
+      left: nx(RIG.pony.x - RIG.pony.r), top: nx(RIG.pony.y - RIG.pony.r),
     });
     root.appendChild(pony);
 
     const axles = [D.cx2 - D.spacing, D.cx2, D.cx2 + D.spacing];
     const drivers = axles.map((cx) => {
       const w = picture(IMAGES.driverWheel, D.r * 2, D.r * 2, {
-        left: px(cx - D.r), top: px(D.cy - D.r),
+        left: nx(cx - D.r), top: nx(D.cy - D.r),
       });
       root.appendChild(w);
       return w;
     });
 
     const clip = make('div', 'rig__clip', {
-      left: px(RIG.cylinderFace), top: '0px', width: px(RIG.locoW - RIG.cylinderFace), height: px(RIG.locoH),
+      left: nx(RIG.cylinderFace), top: '0px', width: nx(RIG.locoW - RIG.cylinderFace), height: nx(RIG.locoH),
     });
     const piston = picture(IMAGES.pistonRod, RIG.piston.w, RIG.piston.h, {
-      left: 0, top: 0, transformOrigin: `${RIG.piston.pin.x}px ${RIG.piston.pin.y}px`,
+      left: 0, top: 0, transformOrigin: `${RIG.piston.pin.x * SC}px ${RIG.piston.pin.y * SC}px`,
     });
     clip.appendChild(piston);
     root.appendChild(clip);
 
     const crosshead = make('div', 'rig__crosshead', {
-      width: px(RIG.crosshead.w), height: px(RIG.crosshead.h),
-      left: px(-RIG.crosshead.w / 2), top: px(-RIG.crosshead.h / 2),
+      width: nx(RIG.crosshead.w), height: nx(RIG.crosshead.h),
+      left: nx(-RIG.crosshead.w / 2), top: nx(-RIG.crosshead.h / 2),
     });
     root.appendChild(crosshead);
 
@@ -229,7 +239,7 @@
     root.appendChild(coupling);
 
     const main = picture(IMAGES.mainRod, RIG.mainRod.w, RIG.mainRod.h, {
-      left: 0, top: 0, transformOrigin: `${RIG.mainRod.pin.x}px ${RIG.mainRod.pin.y}px`,
+      left: 0, top: 0, transformOrigin: `${RIG.mainRod.pin.x * SC}px ${RIG.mainRod.pin.y * SC}px`,
     });
     root.appendChild(main);
 
@@ -249,7 +259,7 @@
       const p1x = axles[0] + R * vx;
       const p1y = D.cy + R * vy;
       coupling.style.transform =
-        `translate3d(${p1x - RIG.coupling.pin.x}px,${p1y - RIG.coupling.pin.y}px,0)`;
+        `translate3d(${(p1x - RIG.coupling.pin.x) * SC}px,${(p1y - RIG.coupling.pin.y) * SC}px,0)`;
 
       const A = RIG.guideAngle;
       const ux = -Math.cos(A);
@@ -264,10 +274,10 @@
 
       const theta = Math.atan2(pyy - xy, pxx - xx);
       main.style.transform =
-        `translate3d(${xx - RIG.mainRod.pin.x}px,${xy - RIG.mainRod.pin.y}px,0) rotate(${theta}rad)`;
+        `translate3d(${(xx - RIG.mainRod.pin.x) * SC}px,${(xy - RIG.mainRod.pin.y) * SC}px,0) rotate(${theta}rad)`;
       piston.style.transform =
-        `translate3d(${xx - RIG.cylinderFace - RIG.piston.pin.x}px,${xy - RIG.piston.pin.y}px,0) rotate(${A}rad)`;
-      crosshead.style.transform = `translate3d(${xx}px,${xy}px,0) rotate(${A}rad)`;
+        `translate3d(${(xx - RIG.cylinderFace - RIG.piston.pin.x) * SC}px,${(xy - RIG.piston.pin.y) * SC}px,0) rotate(${A}rad)`;
+      crosshead.style.transform = `translate3d(${xx * SC}px,${xy * SC}px,0) rotate(${A}rad)`;
     }
     set(0);
     return { root, set };
@@ -278,14 +288,14 @@
      for that panel, or null. */
   function buildCar(kind, plate) {
     const C = CARS[kind];
-    const root = make('div', 'car car--' + kind, { width: px(C.w), height: px(RIG.locoH) });
-    root.appendChild(picture(C.image, C.w, C.h, { left: 0, top: px(C.dy) }));
+    const root = make('div', 'car car--' + kind, { width: nx(C.w), height: nx(RIG.locoH) });
+    root.appendChild(picture(C.image, C.w, C.h, { left: 0, top: nx(C.dy) }));
 
     const half = Math.max(C.wheelGap, C.wheelR * 2 + 8) / 2;
     const wheelXs = C.bogieX.flatMap((bx) => [bx - half, bx + half]);
     const wheels = wheelXs.map((wx) => {
       const w = picture(IMAGES.carWheel, C.wheelR * 2, C.wheelR * 2, {
-        left: px(wx - C.wheelR), top: px(C.wheelY - C.wheelR),
+        left: nx(wx - C.wheelR), top: nx(C.wheelY - C.wheelR),
       });
       w.style.willChange = 'transform';
       root.appendChild(w);
@@ -295,14 +305,14 @@
     let panel = null;
     if (C.panel) {
       panel = make('div', 'panel', {
-        left: px(C.panel.x), top: px(C.panel.y), width: px(C.panel.w), height: px(C.panel.h),
+        left: nx(C.panel.x), top: nx(C.panel.y), width: nx(C.panel.w), height: nx(C.panel.h),
       });
       if (plate) {
         const p = make('div', 'plate');
         const a = make('span', 'plate__top'); a.textContent = plate.top;
         const b = make('span', 'plate__main'); b.textContent = plate.main;
         const c = make('span', 'plate__no'); c.textContent = plate.no;
-        if (plate.mainSize) b.style.fontSize = px(plate.mainSize);
+        if (plate.mainSize) b.style.fontSize = nx(plate.mainSize);
         p.append(a, b, c);
         panel.appendChild(p);
       }
@@ -388,22 +398,22 @@
       let x = RIG.firstCarX;
       kinds.forEach((kind) => {
         const c = buildCar(kind, null);
-        c.root.style.left = px(x);
+        c.root.style.left = nx(x);
         strip.appendChild(c.root);
         cars.push(c);
         x += c.w - RIG.couple;
       });
       total = x + RIG.couple;
-      strip.style.width = px(total);
-      strip.style.height = px(RIG.locoH);
+      strip.style.width = nx(total);
+      strip.style.height = nx(RIG.locoH);
       host.appendChild(strip);
     }
 
     function fit(kk) {
       if (kk) k = kk;
       strip.style.transform = mirrored
-        ? `translateX(${total * k}px) scale(${-k}, ${k})`
-        : `scale(${k})`;
+        ? `translateX(${total * k}px) scale(${-k / SC}, ${k / SC})`
+        : `scale(${k / SC})`;
       strip.style.bottom = px(-32 * k);
       host.style.width = px(total * k);
       host.style.height = px(RIG.locoH * k);
@@ -427,7 +437,7 @@
     if (!hero || !hostA) return;
 
     const trains = [createHeroTrain(hostA, false)];
-    if (hostB) trains.push(createHeroTrain(hostB, true));
+    if (hostB && !LITE) trains.push(createHeroTrain(hostB, true));
 
     const fit = () => {
       const k = window.innerWidth < 640 ? 0.026 : window.innerWidth < 1100 ? 0.033 : 0.04;
@@ -496,7 +506,7 @@
     const addCar = (kind, plate) => {
       const api = buildCar(kind, plate);
       const x = nextX;
-      api.root.style.left = px(x);
+      api.root.style.left = nx(x);
       consist.appendChild(api.root);
       nextX += api.w - RIG.couple;
       const entry = { api, x };
@@ -542,7 +552,7 @@
 
     const offsetB = nextX + WORLD_GAP;
     const loco2 = buildLoco();
-    loco2.root.style.left = px(offsetB);
+    loco2.root.style.left = nx(offsetB);
     consist.appendChild(loco2.root);
     nextX = offsetB + RIG.firstCarX;
     addCar('tender', null);
@@ -553,14 +563,14 @@
 
     const LAST = stops.length - 1;
     const totalW = nextX + RIG.couple + 400;
-    consist.style.width = px(totalW);
-    consist.style.height = px(RIG.locoH);
+    consist.style.width = nx(totalW);
+    consist.style.height = nx(RIG.locoH);
 
     /* -- live embeds / click targets on the portfolio cars -- */
     const PREVIEW_W = 1280;
     const PREVIEW_CLIP = 40;
-    const previewScale = CARS.webcar.panel.w / PREVIEW_W;
-    const previewH = CARS.webcar.panel.h / previewScale;
+    const previewScale = (CARS.webcar.panel.w * SC) / PREVIEW_W;
+    const previewH = (CARS.webcar.panel.h * SC) / previewScale;
     let embedsLoaded = false;
     const siteStops = stops.concat(loopStop).filter((s) => s.project);
 
@@ -599,10 +609,27 @@
       s.hint = hint;
     });
 
+    // Desktop: every live preview loads once. Phones: only the current site's iframe is alive
+    // (five live websites at once is too much memory for a phone).
+    const unloadTimers = new Map();
+    const isLoaded = (f) => f.getAttribute('src') && f.getAttribute('src') !== 'about:blank';
+    function syncEmbeds() {
+      if (!embedsLoaded) return;
+      siteStops.forEach((s) => {
+        if (!s.frame) return;
+        const want = !LITE || (!s.dup && s.n === stop);
+        clearTimeout(unloadTimers.get(s));
+        if (want) {
+          if (!isLoaded(s.frame)) s.frame.src = s.project.url;
+        } else if (isLoaded(s.frame)) {
+          unloadTimers.set(s, setTimeout(() => { s.frame.src = 'about:blank'; }, 3500));
+        }
+      });
+    }
     function loadEmbeds() {
       if (embedsLoaded) return;
       embedsLoaded = true;
-      siteStops.forEach((s) => { if (s.frame) s.frame.src = s.project.url; });
+      syncEmbeds();
     }
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(([e]) => {
@@ -610,7 +637,7 @@
       }, { rootMargin: '700px 0px' });
       io.observe(stage);
     } else {
-      loadEmbeds();
+      setTimeout(loadEmbeds, 0);
     }
 
     /* -- details panel -- */
@@ -684,7 +711,7 @@
       if (!snap) wheelD += clamp(x - lastX, -MAX_SPIN, MAX_SPIN);
       lastX = x;
       cam = x;
-      consist.style.transform = `translate3d(${stageW / 2 - x * k}px,0,0) scale(${k})`;
+      consist.style.transform = `translate3d(${stageW / 2 - x * k}px,0,0) scale(${k / SC})`;
       loco.set(wheelD);
       loco2.set(wheelD);
       cars.forEach((c) => c.api.set(wheelD));
@@ -727,6 +754,7 @@
       });
       const cur = stops[stop].project;
       stage.classList.toggle('at-site', !!(cur && cur.url));
+      syncEmbeds();
     }
 
     const ease = (t) => 0.5 - Math.cos(Math.PI * t) / 2;
