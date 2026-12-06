@@ -174,7 +174,7 @@
   // Plain cars that can sit between portfolio cars in the carousel
   const FILLERS = ['log', 'empty', 'passenger'];
   // What a hero train can haul between its tender and caboose (one type per train)
-  const CARGO = ['passenger', 'empty', 'log', 'webcar'];
+  const CARGO = ['passenger', 'empty', 'log'];
 
   function buildLoco() {
     const D = RIG.driver;
