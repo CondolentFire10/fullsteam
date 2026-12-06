@@ -2,7 +2,7 @@
    FULLSTEAM — script.js
    Zero dependencies. Sections:
    0 Config (form, projects, IMAGE FILE NAMES) · 1 Helpers
-   2 Train rig (engine, rods, cars) · 3 Header · 4 Board clock
+   2 Train rig (engine, rods, steam, cars) · 3 Header · 4 Booth clock
    5 Scroll reveal · 6 Hero train · 7 Freight-yard carousel (looping)
    8 Full-screen viewer · 9 Quote form · 10 Image check · 11 Boot
    ===================================================================== */
@@ -11,15 +11,18 @@
 
   /* ---------- 0. CONFIG ---------- */
 
-  // Quote form: set the endpoint to wire it up.
+  // Quote form. Until an endpoint is set the form runs in DEMO MODE: it shows
+  // the confirmation but sends nothing. To go live (Web3Forms, free):
+  //   1. Get an access key at https://web3forms.com (they email it to you).
+  //   2. endpoint: 'https://api.web3forms.com/submit'
+  //   3. paste the key into access_key below.
+  // Formspree works too: endpoint 'https://formspree.io/f/xxxxxxx', no extraFields.
   const FORM_CONFIG = {
-    // Formspree:  'https://formspree.io/f/xxxxxxx'
-    // Web3Forms:  'https://api.web3forms.com/submit'  (also add access_key below)
-    // Leave empty for demo mode (validates, shows the confirmation, logs the payload).
     endpoint: '',
     extraFields: {
       // access_key: 'YOUR_WEB3FORMS_ACCESS_KEY',
       // subject: 'New Fullsteam quote request',
+      // from_name: 'Fullsteam Website',
     },
   };
 
@@ -47,7 +50,7 @@
     // scenery + brand
     background:  'mountains.webp',    // carousel backdrop; must tile seamlessly left-to-right
     track:       'track-tile.webp',   //  859 ×   36  seamless track strip (made from track.webp)
-    landscape:   'landscape.webp',    // 2195 ×  547  hero scenery (used from styles.css)
+    landscape:   'landscape.webp',    // 4000 × 1030  hero scenery (sized in fullsteam-update.css)
     logo:        'icon.png',          // nav icon + favicon (used in index.html)
     // project screenshots (for sites that can't be embedded live)
     cpb:         'CPB.png',
@@ -124,35 +127,27 @@
      Everything below is measured in the native pixel space of the artwork
      (the locomotive file is 5938 px wide). The finished train is scaled down
      with a single CSS transform, so every position here is exact. */
-  /* Rod art is small (the files are ~1/3 of native size), so it is drawn at
-     ONE uniform scale. That keeps the proportions exactly as drawn: no
-     stretching. Pin positions below were measured from the art files. */
   const RS = 3.125;                  // native px per rod-art px (coupling + main rod)
   const PS = 3.4;                    // piston rod scale (slightly longer so it always reaches the cylinder)
   const RIG = {
     locoW: 5938, locoH: 2800, bodyH: 2666, ground: 2768,
     driver: { r: 351.5, spacing: 909.3, cx2: 3221, cy: 2417, crank: 160 },
     pony: { x: 815, y: 2531, r: 236 },
-    cylinderFace: 1884, cylinderY: 2216,   // right face and centre line of the cylinder in the body art
-    // slide-bar line: from the cylinder centre to the middle axle, descending to the right
+    cylinderFace: 1884, cylinderY: 2216,
     guideAngle: Math.atan2(2417 - 2216, 3221 - 1884),
-    coupling: { w: 616 * RS, h: 29 * RS, pin: { x: 15.4 * RS, y: 13.6 * RS } },   // left pin; goes on driver 1
+    coupling: { w: 616 * RS, h: 29 * RS, pin: { x: 15.4 * RS, y: 13.6 * RS } },
     mainRod: { w: 248 * RS, h: 17 * RS, pin: { x: 12.2 * RS, y: 8 * RS }, len: (228.2 - 12.2) * RS },
-    piston: { w: 257 * PS, h: 16 * PS, pin: { x: 249 * PS, y: 8 * PS } },         // pin = right end, at the crosshead
+    piston: { w: 257 * PS, h: 16 * PS, pin: { x: 249 * PS, y: 8 * PS } },
     crosshead: { w: 96, h: 84 },
-    couple: 50,                       // how far neighbouring cars' buffers overlap (about 40% of a coupler)
-    firstCarX: 5938 - 50,             // first car sits one overlap in front of the engine's rear buffers
+    couple: 50,
+    firstCarX: 5938 - 50,
+    // chimney mouth in the body art (measured from loco-body.webp) and how many puffs to run
+    chimney: { x: 702, y: 40 },
+    puffs: 6,
+    smokeRoom: 900,                  // extra native px of sky kept above the engine in the carousel
   };
 
-  /* Car art is drawn at RS (3.125 native px per art px), the same scale as the
-     rods. For every car we measured, in art pixels:
-       ref     bottom edge of the wheel trucks
-       body    x range of the car body; wheel sets are placed relative to it
-     The wheel centre sits 30 art px below the truck bottom, so the car is
-     lowered until its wheels touch the ground line for every car type. */
   const GROUND = 2768, WHEEL_R = 236, WHEEL_Y = GROUND - WHEEL_R;
-  // body = x range of the car body (between the buffers). Wheel sets sit BOGIE_INSET of the way in
-  // from each end of the body, so they are under the middle of the car, not under the ladders and steps.
   const BOGIE_INSET = 0.21;
   const CAR_DEFS = {
     tender:    { image: IMAGES.tender,    w: 1429, h: 655, ref: 653, body: [125, 1283] },
@@ -160,7 +155,6 @@
     empty:     { image: IMAGES.empty,     w: 1827, h: 361, ref: 359, body: [115, 1701] },
     passenger: { image: IMAGES.passenger, w: 1995, h: 686, ref: 644, body: [97, 1732] },
     caboose:   { image: IMAGES.caboose,   w: 1822, h: 926, ref: 920, body: [257, 1574] },
-    // the portfolio car; `panel` is where the live site shows (art px)
     webcar:    { image: IMAGES.webcar,    w: 1822, h: 732, ref: 730, body: [110, 1696],
                  panel: { x: 323, y: 95, w: 1160, h: 515 } },
   };
@@ -168,21 +162,39 @@
   Object.entries(CAR_DEFS).forEach(([kind, d]) => {
     CARS[kind] = {
       image: d.image, w: d.w * RS, h: d.h * RS,
-      dy: GROUND - (d.ref + 30) * RS - WHEEL_R,        // image top so the wheels land on the ground
+      dy: GROUND - (d.ref + 30) * RS - WHEEL_R,
       bogieX: [d.body[0] + BOGIE_INSET * (d.body[1] - d.body[0]), d.body[1] - BOGIE_INSET * (d.body[1] - d.body[0])].map((x) => x * RS), wheelGap: 500, wheelR: WHEEL_R, wheelY: WHEEL_Y,
       panel: d.panel ? { x: d.panel.x * RS, y: 0, w: d.panel.w * RS, h: d.panel.h * RS, ay: d.panel.y } : null,
     };
     if (CARS[kind].panel) CARS[kind].panel.y = CARS[kind].dy + d.panel.y * RS;
   });
-  // Plain cars that can sit between portfolio cars in the carousel
   const FILLERS = ['log', 'empty', 'passenger'];
-  // What a hero train can haul between its tender and caboose (one type per train)
   const CARGO = ['passenger', 'empty', 'log'];
+
+  /* Flat two-tone puff, same style as the engine art: a darker underside
+     (shifted down) with a lighter top, no outline. Animated in fullsteam-update.css. */
+  const PUFF_SVG =
+    '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+    '<g fill="#C9D5E3"><circle cx="30" cy="68" r="24"/><circle cx="56" cy="52" r="30"/><circle cx="78" cy="70" r="21"/><circle cx="50" cy="76" r="22"/></g>' +
+    '<g fill="#F7FAFD"><circle cx="30" cy="62" r="24"/><circle cx="56" cy="46" r="30"/><circle cx="78" cy="64" r="21"/><circle cx="50" cy="70" r="22"/></g>' +
+    '</svg>';
+
+  function buildSteam() {
+    const steam = make('div', 'steam', { left: px(RIG.chimney.x), top: px(RIG.chimney.y) });
+    for (let i = 0; i < RIG.puffs; i++) {
+      const p = make('div', 'puff');
+      p.style.setProperty('--i', i);
+      p.innerHTML = PUFF_SVG;
+      steam.appendChild(p);
+    }
+    return steam;
+  }
 
   function buildLoco() {
     const D = RIG.driver;
     const root = make('div', 'loco', { width: px(RIG.locoW), height: px(RIG.locoH) });
     root.appendChild(picture(IMAGES.locoBody, RIG.locoW, RIG.bodyH, { left: 0, top: 0 }));
+    root.appendChild(buildSteam());
 
     const pony = picture(IMAGES.ponyWheel, RIG.pony.r * 2, RIG.pony.r * 2, {
       left: px(RIG.pony.x - RIG.pony.r), top: px(RIG.pony.y - RIG.pony.r),
@@ -320,14 +332,16 @@
     update();
   }
 
-  /* ---------- 4. DEPARTURE-BOARD CLOCK (section removed; safe no-op) ---------- */
+  /* ---------- 4. TICKET-BOOTH CLOCK (real local time) ---------- */
   function initClock() {
-    const clock = $('#board-clock');
-    if (!clock) return;
+    const hourHand = $('#clock-h');
+    const minHand = $('#clock-m');
+    if (!hourHand || !minHand) return;
     const tick = () => {
       const d = new Date();
-      clock.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-      clock.dateTime = d.toISOString();
+      const m = d.getMinutes();
+      minHand.setAttribute('transform', `rotate(${m * 6} 240 98)`);
+      hourHand.setAttribute('transform', `rotate(${(d.getHours() % 12) * 30 + m / 2} 240 98)`);
     };
     tick();
     setInterval(tick, 15000);
@@ -428,7 +442,6 @@
     paintAll(0);
     if (reduceMotion.matches) return;
 
-    // new random cargo each time a train has left the screen and starts over
     [hostA, hostB].forEach((host, i) => {
       host?.addEventListener('animationiteration', (e) => {
         if (e.target === host && trains[i]) trains[i].rebuild();
@@ -470,8 +483,8 @@
     if (!stage || !consist) return;
 
     const BED = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bed-h')) || 56;
-    const WORLD_GAP = 12500;       // empty track between the caboose and the next engine (native px)
-    const MAX_SPIN = 52;           // most the wheels may roll per frame (native px): stops them blurring
+    const WORLD_GAP = 12500;
+    const MAX_SPIN = 52;
     const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
     /* -- build the consist -- */
@@ -500,7 +513,6 @@
       return lastFiller;
     };
 
-    // A portfolio car for project p; returns the stop entry (x = centre of its panel)
     const addSite = (p, n) => {
       const plate = (p.url || p.image) ? null : {
         top: 'ARRIVING SOON',
@@ -519,8 +531,6 @@
       return { x: car.x + CARS.webcar.panel.x + CARS.webcar.panel.w / 2, project: p, car, n };
     };
 
-    // The plain cars after the last site are also the ones in front of site 1,
-    // so the loop looks seamless.
     const lastGap = [pickFiller()];
     const gaps = PROJECTS.map((_, i) => (i === PROJECTS.length - 1 ? lastGap : Array.from({ length: rand(1, 2) }, pickFiller)));
 
@@ -532,7 +542,6 @@
     });
     addCar('caboose', null);
 
-    // ...empty track, then the front of the train again
     const offsetB = nextX + WORLD_GAP;
     const loco2 = buildLoco();
     loco2.root.style.left = px(offsetB);
@@ -567,9 +576,9 @@
       frame.tabIndex = -1;
       frame.setAttribute('aria-hidden', 'true');
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
-      frame.setAttribute('scrolling', 'no');                   // no scrollbar in the preview
-      frame.style.width = px(PREVIEW_W + PREVIEW_CLIP);          // extra width is clipped off the right edge,
-      frame.style.height = px(previewH);                         // which hides any scrollbar that still shows
+      frame.setAttribute('scrolling', 'no');
+      frame.style.width = px(PREVIEW_W + PREVIEW_CLIP);
+      frame.style.height = px(previewH);
       frame.style.transform = `scale(${previewScale})`;
       wrap.appendChild(frame);
       panel.appendChild(wrap);
@@ -649,17 +658,17 @@
     const counter = $('#counter-current');
     const pad = (n) => String(n).padStart(2, '0');
 
-    let stop = 0;                    // logical stop: 0 = engine, 1..4 = sites
+    let stop = 0;
     let cam = stops[0].x;
     let lastX = cam;
-    let wheelD = 0;                  // distance the wheels have rolled (rate-limited, see MAX_SPIN)
+    let wheelD = 0;
     let k = 0.2;
     let stageW = stage.clientWidth;
     let pairW = 1000;
     let bgAspect = 4000 / 507;
     let raf = 0;
     let dragMoved = false;
-    let wrapping = false;            // true while riding out to the second front of the train
+    let wrapping = false;
 
     if (mountains) {
       mountains.style.backgroundImage = `url("${ASSETS + IMAGES.background}")`;
@@ -673,7 +682,6 @@
       bg.src = ASSETS + IMAGES.background;
     }
 
-    // snap = true moves the camera without turning the wheels (jumps, resizes)
     function paint(x, snap) {
       if (!snap) wheelD += clamp(x - lastX, -MAX_SPIN, MAX_SPIN);
       lastX = x;
@@ -689,7 +697,8 @@
       stageW = stage.clientWidth;
       const carW = clamp(stageW * 0.8, 300, 900);
       k = carW / CARS.webcar.w;
-      const h = Math.ceil(RIG.locoH * k + BED + 18);
+      // + smokeRoom: keeps sky above the engine so the steam isn't clipped
+      const h = Math.ceil((RIG.locoH + RIG.smokeRoom) * k + BED + 18);
       stage.style.height = px(h);
       consist.style.bottom = px(BED - 3 - 32 * k);
       if (mountains) {
@@ -722,9 +731,8 @@
       stage.classList.toggle('at-site', !!(cur && cur.url));
     }
 
-    const ease = (t) => 0.5 - Math.cos(Math.PI * t) / 2;   // gentle sine in/out
+    const ease = (t) => 0.5 - Math.cos(Math.PI * t) / 2;
 
-    // Pan the camera to x, then call done(). Duration scales with distance.
     function animateTo(to, done, long) {
       cancelAnimationFrame(raf);
       raf = 0;
@@ -753,7 +761,6 @@
       animateTo(stops[i].x);
     }
 
-    // Next: from the last site, ride out past the caboose to the front of the train again.
     function next() {
       if (wrapping) return;
       if (stop === LAST) {
@@ -766,7 +773,6 @@
       }
     }
 
-    // Previous: from site 1, start at the second front of the train and ride back to the last site.
     function prev() {
       if (wrapping) return;
       if (stop === 1) {
@@ -792,7 +798,6 @@
     prevBtn?.addEventListener('click', prev);
     pills.forEach((pill, i) => pill.addEventListener('click', () => goStop(i + 1)));
 
-    // keyboard: arrows work while the yard is on screen (not while typing in the form)
     let inView = false;
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { threshold: 0.35 }).observe(stage);
@@ -807,7 +812,6 @@
       else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
     });
 
-    // swipe (the stage uses touch-action: pan-y so vertical scroll still works)
     let sx = null;
     let sy = null;
     stage.addEventListener('pointerdown', (e) => {
@@ -1009,7 +1013,7 @@
     async function send(data) {
       if (!FORM_CONFIG.endpoint) {
         await new Promise((r) => setTimeout(r, 700));
-        console.info('[Fullsteam] Demo mode — set FORM_CONFIG.endpoint in script.js. Payload:', data);
+        console.warn('[Fullsteam] DEMO MODE: nothing was sent. Set FORM_CONFIG.endpoint in script.js. Payload:', data);
         return;
       }
       const res = await fetch(FORM_CONFIG.endpoint, {
