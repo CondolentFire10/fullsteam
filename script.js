@@ -76,6 +76,7 @@
       tags: ['Light UI', 'E-Commerce', 'Custom Builder'],
       desc: 'Bright, clean light-mode storefront and interactive custom fishing rod configurator showcasing craft and retail versatility.',
       url: 'https://therodshack.github.io/',
+      previewW: 1600,   // preview width in px: bigger = more of the site fits on the car (zoomed out). Default 1280.
     },
     {
       id: 'cpb',
@@ -574,8 +575,6 @@
     /* -- live embeds / click targets on the portfolio cars -- */
     const PREVIEW_W = 1280;
     const PREVIEW_CLIP = 40;
-    const previewScale = (CARS.webcar.panel.w * SC) / PREVIEW_W;
-    const previewH = (CARS.webcar.panel.h * SC) / previewScale;
     let embedsLoaded = false;
     const siteStops = stops.concat(loopStop).filter((s) => s.project);
 
@@ -591,9 +590,12 @@
       frame.setAttribute('aria-hidden', 'true');
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
       frame.setAttribute('scrolling', 'no');
-      frame.style.width = px(PREVIEW_W + PREVIEW_CLIP);
-      frame.style.height = px(previewH);
-      frame.style.transform = `scale(${previewScale})`;
+      const pw = s.project.previewW || PREVIEW_W;
+      const ps = (CARS.webcar.panel.w * SC) / pw;
+      const ph = (CARS.webcar.panel.h * SC) / ps;
+      frame.style.width = px(pw + PREVIEW_CLIP);
+      frame.style.height = px(ph);
+      frame.style.transform = `scale(${ps})`;
       wrap.appendChild(frame);
       panel.appendChild(wrap);
       s.frame = frame;
