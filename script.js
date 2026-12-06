@@ -142,9 +142,9 @@
     couple: 50,
     firstCarX: 5938 - 50,
     // chimney mouth in the body art (measured from loco-body.webp) and how many puffs to run
-    chimney: { x: 702, y: 40 },
+    chimney: { x: 702, y: 150 },   // inside the stack, so puffs start hidden behind it
     puffs: 6,
-    smokeRoom: 900,                  // extra native px of sky kept above the engine in the carousel
+    smokeRoom: 1500,                 // extra native px of sky kept above the engine in the carousel
   };
 
   const GROUND = 2768, WHEEL_R = 236, WHEEL_Y = GROUND - WHEEL_R;
@@ -193,8 +193,8 @@
   function buildLoco() {
     const D = RIG.driver;
     const root = make('div', 'loco', { width: px(RIG.locoW), height: px(RIG.locoH) });
+    root.appendChild(buildSteam());   // BEFORE the body, so the engine paints over it and smoke rises out of the stack
     root.appendChild(picture(IMAGES.locoBody, RIG.locoW, RIG.bodyH, { left: 0, top: 0 }));
-    root.appendChild(buildSteam());
 
     const pony = picture(IMAGES.ponyWheel, RIG.pony.r * 2, RIG.pony.r * 2, {
       left: px(RIG.pony.x - RIG.pony.r), top: px(RIG.pony.y - RIG.pony.r),
