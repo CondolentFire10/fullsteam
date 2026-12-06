@@ -85,7 +85,8 @@
       desc: 'A members-only workspace for Claremont McKenna College’s College Programming Board. Students browse events and sign up. Admins add, edit, and delete events on a shared calendar, post new events weekly, and send automated emails.',
       url: '',
       image: IMAGES.cpb,
-      note: 'Private site: only members of the CMC College Programming Board can sign in.',
+      note: 'Only accessible by CMC students',   // shown in the full-screen viewer, where "Open in new tab" is for other sites
+      bg: '#191049',                              // colour behind the screenshot so it can show in full
     },
     {
       id: 'portfolio',
@@ -537,6 +538,7 @@
         img.src = ASSETS + p.image;
         img.alt = p.title + ' screenshot';
         img.draggable = false;
+        car.api.panel.style.background = p.bg || '#0B0F14';
         car.api.panel.appendChild(img);
       }
       return { x: car.x + CARS.webcar.panel.x + CARS.webcar.panel.w / 2, project: p, car, n };
@@ -579,7 +581,8 @@
 
     siteStops.forEach((s) => {
       const panel = s.car.api.panel;
-      if (!s.project.url) return;
+      if (!s.project.url && !s.project.image) return;
+      if (s.project.url) {
       const wrap = make('div', 'embed');
       const frame = document.createElement('iframe');
       frame.className = 'embed__frame';
@@ -594,6 +597,7 @@
       wrap.appendChild(frame);
       panel.appendChild(wrap);
       s.frame = frame;
+      }
 
       const btn = make('button', 'car__open');
       btn.type = 'button';
@@ -667,9 +671,10 @@
           full.addEventListener('click', () => openViewer(s));
           const live = make('a', 'btn btn--ghost'); live.href = s.project.url; live.target = '_blank'; live.rel = 'noopener noreferrer'; live.textContent = 'View Live Site ↗';
           actions.append(full, live);
-        } else if (s.project.note) {
-          const note = make('span', 'info__note'); note.textContent = s.project.note;
-          actions.appendChild(note);
+        } else if (s.project.image) {
+          const full = make('button', 'btn btn--ink'); full.type = 'button'; full.textContent = 'View larger ⤢';
+          full.addEventListener('click', () => openViewer(s));
+          actions.appendChild(full);
         } else {
           const soon = make('span', 'info__soon'); soon.textContent = 'Live site arriving soon';
           actions.appendChild(soon);
@@ -758,7 +763,7 @@
         if (s.hint) s.hint.textContent = here ? 'Click to view full screen ⤢' : 'Click to ride here →';
       });
       const cur = stops[stop].project;
-      stage.classList.toggle('at-site', !!(cur && cur.url));
+      stage.classList.toggle('at-site', !!(cur && (cur.url || cur.image)));
       syncEmbeds();
     }
 
@@ -882,6 +887,7 @@
     const framesBox = $('#viewer-frames');
     const backBtn = $('#viewer-back');
     const outLink = $('#viewer-out');
+    const noteEl = $('#viewer-note');
     const frames = new Map();
     let current = null;
     let isOpen = false;
@@ -893,12 +899,22 @@
     function frameFor(project) {
       let f = frames.get(project.id);
       if (!f) {
-        f = document.createElement('iframe');
-        f.className = 'viewer__frame';
-        f.title = project.title;
-        f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
+        if (project.url) {
+          f = document.createElement('iframe');
+          f.className = 'viewer__frame';
+          f.title = project.title;
+          f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
+          f.src = project.url;
+        } else {
+          // static screenshot: shown whole, as large as the screen allows
+          f = make('div', 'viewer__shot');
+          const img = make('img');
+          img.src = ASSETS + project.image;
+          img.alt = project.title + ' screenshot';
+          img.draggable = false;
+          f.appendChild(img);
+        }
         f.hidden = true;
-        f.src = project.url;
         framesBox.appendChild(f);
         frames.set(project.id, f);
       }
@@ -917,7 +933,7 @@
     }
 
     function open(stopEntry) {
-      if (!root || isOpen || !stopEntry || !stopEntry.project || !stopEntry.project.url) return;
+      if (!root || isOpen || !stopEntry || !stopEntry.project || !(stopEntry.project.url || stopEntry.project.image)) return;
       current = stopEntry;
       isOpen = true;
       returnFocus = stopEntry.button || document.activeElement;
@@ -925,7 +941,13 @@
 
       frames.forEach((f) => { f.hidden = true; });
       frameFor(stopEntry.project).hidden = false;
-      outLink.href = stopEntry.project.url;
+      if (stopEntry.project.url) {
+        outLink.hidden = false; outLink.href = stopEntry.project.url;
+        if (noteEl) noteEl.hidden = true;
+      } else {
+        outLink.hidden = true;
+        if (noteEl) { noteEl.textContent = stopEntry.project.note || ''; noteEl.hidden = !stopEntry.project.note; }
+      }
       root.setAttribute('aria-label', stopEntry.project.title);
 
       const rect = stopEntry.car.api.panel.getBoundingClientRect();
