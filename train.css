@@ -6,6 +6,13 @@
 .rigstrip { position: absolute; left: 0; bottom: 0; transform-origin: 0 100%; }
 .hero__train { display: block; }
 
+/* Crosshead: the block the piston rod and main rod meet at (moves along the slide bar) */
+.rig__crosshead {
+  position: absolute; left: 0; top: 0;
+  background: #3B3D4A; border: 8px solid #26272F; border-radius: 14px;
+  box-shadow: inset 0 0 0 4px #5B5E70;
+}
+
 /* Hero trains take turns on one 92 s cycle: the passenger train crosses
    right-to-left during the first 46 s, then the log train comes back
    left-to-right during the second 46 s. script.js turns the wheels at the
@@ -23,8 +30,6 @@
   100% { transform: translate3d(100vw, 0, 0); }
 }
 
-/* Nav logo (images/logo.png) */
-.brand__mark { display: block; height: 32px; width: auto; max-width: none; }
 .consist { position: absolute; left: 0; transform-origin: 0 100%; will-change: transform; }
 
 /* Background strip. The image itself is set from IMAGES.background in script.js,
@@ -39,8 +44,8 @@
 .js .hero__train, .js .consist { opacity: 0; transition: opacity .6s ease; }
 .js.rig-ready .hero__train, .js.rig-ready .consist { opacity: 1; }
 
-
 .panel { position: absolute; overflow: hidden; }
+.panel__img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: top center; }
 .plate { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; text-align: center; color: #E9DCC0; }
 .plate__top, .plate__no { font: 700 78px var(--font-mono); letter-spacing: .3em; opacity: .8; }
 .plate__main { font: 400 190px/1 "Alfa Slab One", Georgia, serif; letter-spacing: .02em; }
@@ -51,6 +56,7 @@
 .stage.at-site .car__open { cursor: zoom-in; }
 .info__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .info__soon { font: 600 .85rem var(--font-mono); color: var(--steel); letter-spacing: .08em; }
+.info__note { font: 600 .85rem var(--font-mono); color: var(--brass-ink); background: var(--brass-bg); border: 1px solid #FCD34D; border-radius: 8px; padding: .6em .9em; }
 
 .viewer { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 200; background: #0B0F14; transform-origin: 0 0; overflow: hidden; transition: transform .65s cubic-bezier(.65, 0, .25, 1), clip-path .65s cubic-bezier(.65, 0, .25, 1); }
 .viewer__bar { position: absolute; left: 14px; top: calc(14px + env(safe-area-inset-top, 0px)); z-index: 2; display: flex; gap: 10px; }
