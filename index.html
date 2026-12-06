@@ -6,24 +6,25 @@
   <title>Fullsteam — Custom Web Design &amp; Management</title>
   <meta name="description" content="Fullsteam designs, builds, hosts, and maintains fast, modern custom websites for growing businesses. Zero bloated templates. Zero tech headaches.">
   <meta name="theme-color" content="#38BDF8">
-  <link rel="icon" type="image/png" href="images/icon.png">
-  <link rel="apple-touch-icon" href="images/icon.png">
+  <!-- Favicon: keep images/icon.png square (256 or 512 px). Also drop a copy named favicon.ico in the site root. -->
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/icon.png?v=2">
+  <link rel="apple-touch-icon" href="images/icon.png?v=2">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&amp;family=Stardos+Stencil:wght@700&amp;family=Zilla+Slab:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&amp;family=Barlow+Condensed:wght@600;700&amp;family=Stardos+Stencil:wght@700&amp;family=Zilla+Slab:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
 
-  <!-- Scopes the scroll-reveal "hidden" state to JS-enabled browsers only -->
   <script>document.documentElement.classList.add('js');</script>
   <link rel="stylesheet" href="styles.css">
-  <!-- train.css MUST load after styles.css (locomotive rig, freight yard, viewer). -->
   <link rel="stylesheet" href="train.css">
+  <!-- fullsteam-update.css MUST load last (hero fix, steam, station). -->
+  <link rel="stylesheet" href="fullsteam-update.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <!-- Shared SVG symbol (cloud). Rendered once, referenced with <use>. -->
   <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <symbol id="cloud" viewBox="0 0 200 80">
       <circle cx="58" cy="46" r="22"/><circle cx="88" cy="34" r="28"/>
@@ -32,7 +33,6 @@
     </symbol>
   </svg>
 
-  <!-- HEADER -->
   <header class="site-header" id="site-header">
     <div class="wrap header__inner">
       <a class="brand" href="#top" aria-label="Fullsteam — back to top">
@@ -69,8 +69,6 @@
         </div>
       </div>
 
-      <!-- Scenery (landscape.webp, with its own track) and the two hero trains.
-           script.js builds the trains into #hero-train and #hero-train-2. -->
       <div class="hero__horizon" aria-hidden="true">
         <div class="hero__land"><img src="images/landscape.webp" alt=""></div>
         <div class="hero__train" id="hero-train"></div>
@@ -78,61 +76,107 @@
       </div>
     </section>
 
-    <!-- SECTION 2 — STATION PLATFORM & DEPARTURE BOARD ("The Setup") -->
-    <section class="platform" id="how-it-works" aria-labelledby="board-title">
-      <div class="platform__canopy" aria-hidden="true"></div>
+<!-- SECTION 2 — STATION PLATFORM: ticket booth (left) + service timetable (right).
+     Replaces the entire old <section class="platform"> … </section>. -->
+<section class="station" id="how-it-works" aria-labelledby="board-title">
+  <div class="station__edge" aria-hidden="true"></div>
 
-      <div class="wrap platform__inner">
-        <div class="board reveal">
-          <div class="board__face">
-            <div class="board__bar">
-              <h2 class="board__title" id="board-title">SERVICE SCHEDULE · HOW WE WORK</h2>
-              <div class="board__meta">
-                <span class="board__plat">PLATFORM 1</span>
-                <time class="board__clock" id="board-clock" datetime="">--:--</time>
+  <div class="wrap station__inner">
+    <div class="station__scene">
+
+      <div class="booth reveal" aria-hidden="true">
+        <svg class="booth__svg" viewBox="0 0 480 500" focusable="false">
+          <defs>
+            <pattern id="boards" width="24" height="10" patternUnits="userSpaceOnUse">
+              <rect width="24" height="10" fill="#353642"/><rect width="2.5" height="10" fill="#2B2C36"/>
+            </pattern>
+          </defs>
+          <ellipse cx="240" cy="494" rx="228" ry="9" fill="#2F303B" opacity=".18"/>
+          <!-- plinth -->
+          <rect x="34" y="466" width="412" height="28" rx="3" fill="#7A8396"/>
+          <rect x="34" y="466" width="412" height="7" fill="#939BAD"/>
+          <!-- clock cupola -->
+          <rect x="196" y="58" width="88" height="84" rx="8" fill="#353642"/>
+          <rect x="184" y="44" width="112" height="18" rx="5" fill="#C84B37"/>
+          <circle cx="240" cy="98" r="31" fill="#F1EBDD" stroke="#6B7285" stroke-width="5"/>
+          <path d="M240 72v6M240 118v6M214 98h6M260 98h6" stroke="#353642" stroke-width="3" stroke-linecap="round"/>
+          <line id="clock-h" x1="240" y1="98" x2="240" y2="84" stroke="#353642" stroke-width="5" stroke-linecap="round"/>
+          <line id="clock-m" x1="240" y1="98" x2="240" y2="76" stroke="#353642" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="240" cy="98" r="3.5" fill="#C84B37"/>
+          <!-- roof -->
+          <path d="M16 220 L76 134 H404 L464 220 Z" fill="#C84B37"/>
+          <path d="M76 134 H404 L410 144 H70 Z" fill="#DB6A55"/>
+          <path d="M100 162H380M84 186H396M70 208H410" stroke="#AE3E34" stroke-width="3" opacity=".6"/>
+          <rect x="16" y="220" width="448" height="14" fill="#AE3E34"/>
+          <!-- walls -->
+          <rect x="48" y="234" width="384" height="232" fill="url(#boards)"/>
+          <rect x="48" y="234" width="384" height="12" fill="#000" opacity=".18"/>
+          <rect x="48" y="396" width="384" height="70" fill="#AE3E34"/>
+          <rect x="48" y="396" width="384" height="6" fill="#C84B37"/>
+          <path d="M120 412v42M260 412v42" stroke="#C84B37" stroke-width="3"/>
+          <text x="190" y="440" text-anchor="middle" font-family="'Barlow Condensed',Impact,sans-serif" font-weight="700" font-size="26" letter-spacing="6" fill="#F1EBDD" opacity=".92">FULLSTEAM</text>
+          <!-- TICKETS sign -->
+          <rect x="112" y="246" width="156" height="26" rx="4" fill="#F1EBDD"/>
+          <text x="190" y="266" text-anchor="middle" font-family="'Barlow Condensed',Impact,sans-serif" font-weight="700" font-size="21" letter-spacing="5" fill="#353642">TICKETS</text>
+          <!-- ticket window -->
+          <path d="M96 374V312Q96 280 128 280H252Q284 280 284 312V374Z" fill="#6B7285"/>
+          <path d="M106 374V314Q106 290 130 290H250Q274 290 274 314V374Z" fill="#CBE3EC"/>
+          <rect x="106" y="334" width="168" height="40" fill="#8FB0C2" opacity=".5"/>
+          <path d="M132 374L172 290H196L156 374Z" fill="#fff" opacity=".45"/>
+          <rect x="150" y="356" width="80" height="8" rx="3" fill="#353642"/>
+          <rect x="86" y="374" width="208" height="14" rx="3" fill="#B08A5E"/>
+          <rect x="86" y="382" width="208" height="6" fill="#8E6D45"/>
+          <!-- door -->
+          <rect x="320" y="276" width="86" height="190" rx="3" fill="#AE3E34"/>
+          <rect x="330" y="286" width="66" height="70" rx="2" fill="#CBE3EC"/>
+          <path d="M342 356L368 286H380L354 356Z" fill="#fff" opacity=".45"/>
+          <rect x="330" y="370" width="66" height="84" rx="2" fill="none" stroke="#C84B37" stroke-width="3"/>
+          <circle cx="337" cy="362" r="4" fill="#B08A5E"/>
+        </svg>
+      </div>
+
+      <div class="timetable reveal">
+        <div class="timetable__frame">
+          <header class="timetable__head">
+            <h2 id="board-title">Service Schedule</h2>
+            <p>How we work</p>
+          </header>
+          <ol class="timetable__rows">
+            <li class="trow">
+              <span class="trow__num">01</span>
+              <div class="trow__body">
+                <h3>Custom build from scratch</h3>
+                <p>Every site is hand-coded for speed, mobile responsiveness, and clean SEO—no slow, bloated page builders.</p>
               </div>
-            </div>
-
-            <div class="board__cols" aria-hidden="true">
-              <span>TRACK</span><span>SERVICE</span><span>STATUS</span>
-            </div>
-
-            <ol class="board__rows">
-              <li class="row">
-                <span class="badge">TRACK 01</span>
-                <div class="row__body">
-                  <h3>CUSTOM BUILD FROM SCRATCH</h3>
-                  <p>Every site is hand-coded for speed, mobile responsiveness, and clean SEO—no slow, bloated page builders.</p>
-                </div>
-                <span class="status status--live">NOW BOARDING</span>
-              </li>
-              <li class="row">
-                <span class="badge">TRACK 02</span>
-                <div class="row__body">
-                  <h3>FAST TURNAROUND &amp; REVIEW</h3>
-                  <p>You see progress quickly, request revisions directly, and launch with zero technical friction.</p>
-                </div>
-                <span class="status">ON TIME</span>
-              </li>
-              <li class="row">
-                <span class="badge">TRACK 03</span>
-                <div class="row__body">
-                  <h3>FULL ONGOING MANAGEMENT</h3>
-                  <p>Hosting, SSL security, uptime monitoring, and content updates are all handled for you every month.</p>
-                </div>
-                <span class="status">EVERY MONTH</span>
-              </li>
-            </ol>
-          </div>
+              <span class="trow__when trow__when--live">Now boarding</span>
+            </li>
+            <li class="trow">
+              <span class="trow__num">02</span>
+              <div class="trow__body">
+                <h3>Fast turnaround &amp; review</h3>
+                <p>You see progress quickly, request revisions directly, and launch with zero technical friction.</p>
+              </div>
+              <span class="trow__when">On time</span>
+            </li>
+            <li class="trow">
+              <span class="trow__num">03</span>
+              <div class="trow__body">
+                <h3>Full ongoing management</h3>
+                <p>Hosting, SSL security, uptime monitoring, and content updates are all handled for you every month.</p>
+              </div>
+              <span class="trow__when">Every month</span>
+            </li>
+          </ol>
         </div>
       </div>
 
-      <div class="platform__edge" aria-hidden="true"></div>
-    </section>
+    </div>
+  </div>
 
-    <!-- SECTION 3 — TRAIN PORTFOLIO
-         script.js builds the train into #consist, fills #mountains,
-         and writes the detail cards into #info. -->
+  <div class="station__front" aria-hidden="true"></div>
+</section>
+
+    <!-- SECTION 3 — TRAIN PORTFOLIO -->
     <section class="line" id="our-work" aria-labelledby="work-title">
       <div class="wrap line__head reveal">
         <p class="eyebrow eyebrow--center">Our Work</p>
@@ -145,10 +189,8 @@
           <svg class="cloud cloud--s1" viewBox="0 0 200 80"><use href="#cloud"/></svg>
           <svg class="cloud cloud--s2" viewBox="0 0 200 80"><use href="#cloud"/></svg>
         </div>
-
         <div class="mountains" id="mountains" aria-hidden="true"></div>
         <div class="consist" id="consist"></div>
-
         <div class="track" aria-hidden="true"></div>
       </div>
 
@@ -156,7 +198,6 @@
         <div class="deck">
           <div class="deck__bar">
             <button class="deck__btn" id="prev" type="button" aria-controls="stage"><span aria-hidden="true">←</span> Previous</button>
-
             <div class="indicator">
               <p class="counter" aria-hidden="true"><b id="counter-current">00</b> / 04</p>
               <div class="pills" role="group" aria-label="Choose a project">
@@ -166,10 +207,8 @@
                 <button class="pill" type="button" data-go="3" aria-label="Show project 4: Personal Engineering and Design Portfolio"></button>
               </div>
             </div>
-
             <button class="deck__btn deck__btn--next" id="next" type="button" aria-controls="stage">Next <span aria-hidden="true">→</span></button>
           </div>
-
           <div id="info" aria-live="polite"></div>
         </div>
       </div>
@@ -185,7 +224,6 @@
         </div>
 
         <div class="quote__card reveal">
-          <!-- FORM WIRING: set FORM_CONFIG.endpoint in script.js (Formspree or Web3Forms). -->
           <form id="quote-form" class="quote__form" novalidate>
             <div class="form__grid">
               <div class="field">
@@ -223,7 +261,6 @@
                 <textarea id="f-notes" name="notes" rows="4" placeholder="What does your business do? What would a great new site help you achieve?"></textarea>
               </div>
 
-              <!-- Honeypot -->
               <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
             </div>
 
