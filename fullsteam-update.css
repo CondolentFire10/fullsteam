@@ -1,4 +1,4 @@
-/* Load LAST (after train.css). Contains: hero track alignment fix, steam puffs, ticket-booth station. */
+/* Load LAST (after train.css). Contains: hero track alignment fix, steam puffs, recoloured station board. */
 
 /* ---------- A. HERO TRACK ALIGNMENT ----------
    Measured from images/landscape.webp (4000 x 1030): rail top is row 997, the last
@@ -35,64 +35,44 @@
 }
 @media (prefers-reduced-motion: reduce) { .steam { display: none; } }
 
-/* ---------- C. STATION: platform + ticket booth + timetable ---------- */
-.station {
-  position: relative; overflow: hidden;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 179px, rgba(53, 54, 66, .08) 179px 181px),
-    linear-gradient(180deg, #C5CBD5 0%, #D8DDE4 50%, #CCD2DA 100%);
+/* ---------- C. STATION PLATFORM + DEPARTURE BOARD (same layout as before, cool slate/red palette) ---------- */
+.platform { background: linear-gradient(180deg, #DCE3EA, #C9D2DC); }
+.platform::before { /* daylight shafts */
+  background: linear-gradient(112deg, transparent 0 28%, rgba(255, 255, 255, .34) 28% 40%, transparent 40% 54%, rgba(255, 255, 255, .22) 54% 61%, transparent 61%);
 }
-/* platform edge: concrete coping + yellow tactile warning strip, directly under the gravel */
-.station__edge { height: 38px; background:
-    linear-gradient(180deg, #9EA7B5 0 13px, #7E8797 13px 16px, transparent 16px),
-    radial-gradient(circle at 8px 8px, rgba(110, 70, 10, .4) 2.4px, transparent 3px) 0 16px / 16px 16px,
-    linear-gradient(180deg, transparent 0 16px, #E7B04A 16px); }
-.station__inner { position: relative; padding-top: 84px; }
-.station__scene {
-  display: grid; grid-template-columns: minmax(280px, 6fr) 7fr; gap: clamp(28px, 5vw, 80px);
-  align-items: end; padding-bottom: 72px;
+.platform__canopy {
+  background: repeating-linear-gradient(90deg, #3F4252 0 90px, #2F303B 90px 92px);
+  border-bottom: 6px solid #C84B37;
+  box-shadow: 0 18px 30px -18px rgba(38, 39, 47, .5);
 }
-.booth__svg { display: block; width: 100%; max-width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 18px 18px rgba(47, 48, 59, .18)); }
-.station__front { height: 30px; background: #353642; border-top: 6px solid #C84B37; }
+.platform__canopy::after { background: repeating-linear-gradient(90deg, transparent 0 238px, rgba(63, 66, 82, .35) 238px 245px); }
+.platform__edge {
+  border-top: 2px solid #F1EBDD;
+  background: radial-gradient(circle at 10px 10px, #7F2A1E 2.2px, transparent 2.8px) 0 0 / 20px 20px, #C84B37;
+}
 
-.timetable { position: relative; justify-self: end; width: 100%; max-width: 660px; padding-bottom: 80px; }
-.timetable::before, .timetable::after {
-  content: ""; position: absolute; bottom: 0; width: 16px; height: 110px; z-index: 0; border-radius: 3px 3px 0 0;
-  background: linear-gradient(90deg, #2A2B35, #4C4F61 45%, #2A2B35);
-}
-.timetable::before { left: 14%; } .timetable::after { right: 14%; }
-.timetable__frame {
-  position: relative; z-index: 1; background: #2F303B; border-radius: 12px; color: #fff;
-  box-shadow: 0 0 0 7px #F1EBDD, 0 0 0 9px #353642, 0 28px 40px -22px rgba(30, 32, 44, .6);
-}
-.timetable__head {
-  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px;
-  padding: 14px 34px; border-radius: 12px 12px 0 0; border-bottom: 4px solid #AE3E34;
+.board {
   background:
-    radial-gradient(circle at 15px 50%, rgba(255, 255, 255, .55) 2.6px, transparent 3.2px),
-    radial-gradient(circle at calc(100% - 15px) 50%, rgba(255, 255, 255, .55) 2.6px, transparent 3.2px),
-    #C84B37;
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 2px, rgba(0, 0, 0, .06) 2px 4px),
+    linear-gradient(180deg, #6B7285, #444759);
+  border: 1px solid #2B2C36;
+  box-shadow: 0 34px 60px -30px rgba(38, 39, 47, .6), inset 0 1px 0 rgba(255, 255, 255, .25);
 }
-.timetable__head h2 { font: 700 clamp(1.35rem, 2.6vw, 1.8rem)/1 "Barlow Condensed", Impact, sans-serif; letter-spacing: .09em; text-transform: uppercase; }
-.timetable__head p { font: 600 1rem/1 "Barlow Condensed", Impact, sans-serif; letter-spacing: .16em; text-transform: uppercase; opacity: .9; }
-.trow { display: grid; grid-template-columns: 46px 1fr auto; gap: 8px 20px; align-items: center; padding: 20px 28px; border-bottom: 1px solid rgba(241, 235, 221, .14); }
-.trow:last-child { border-bottom: 0; }
-.trow__num { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #F1EBDD; color: #2F303B; font: 700 1.35rem/1 "Barlow Condensed", Impact, sans-serif; }
-.trow h3 { font: 700 1.4rem/1.1 "Barlow Condensed", Impact, sans-serif; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 5px; }
-.trow p { font: 400 .95rem/1.5 var(--font-body); color: #BFC8D6; }
-.trow__when { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font: 600 1rem/1 "Barlow Condensed", Impact, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #F1EBDD; }
-.trow__when::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #8C95A6; }
-.trow__when--live::before { background: #EF4444; animation: pulse 1.8s ease-in-out infinite; }
-
-@media (max-width: 860px) {
-  .station__scene { grid-template-columns: 1fr; align-items: start; gap: 40px; }
-  .booth { justify-self: start; width: min(100%, 380px); }
-  .timetable { justify-self: stretch; max-width: none; }
+.board::before, .board::after { background: linear-gradient(90deg, #4A4D5E, #AEBCCB, #4A4D5E); }
+.board__face { background: #1D1F29; border: 1px solid #12131A; }
+.board__bar { background: linear-gradient(#2A2C3A, #1D1F29); border-bottom: 3px solid #C84B37; }
+.board__title { font: 700 clamp(1.05rem, 2vw, 1.3rem)/1.2 "Barlow Condensed", Impact, sans-serif; letter-spacing: .12em; color: #EAF0F6; }
+.board__meta { font: 600 1rem "Barlow Condensed", Impact, sans-serif; letter-spacing: .14em; }
+.board__plat { color: #8FA0B8; }
+.board__clock { background: #0E0F15; color: #7DD3FC; font-family: "Barlow Condensed", Impact, sans-serif; font-weight: 700; font-size: 1.1rem; letter-spacing: .1em; }
+.board__cols { background: #171923; border-bottom: 1px solid #2E3140; font: 600 .85rem "Barlow Condensed", Impact, sans-serif; letter-spacing: .24em; color: #7F8CA3; }
+.row { border-bottom: 1px dashed #2E3140; }
+.badge {
+  font: 700 1.05rem/1 "Barlow Condensed", Impact, sans-serif; letter-spacing: .1em;
+  background: #C84B37; color: #fff; border: 1px solid #E26B57; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .22);
 }
-@media (max-width: 560px) {
-  .trow { grid-template-columns: 42px 1fr; padding: 18px 18px; }
-  .trow__num { width: 42px; height: 42px; }
-  .trow__when { grid-column: 2; }
-  .timetable__head { padding-inline: 28px; }
-  .station__inner { padding-top: 56px; }
-}
+.row h3 { font: 700 1.35rem/1.15 "Barlow Condensed", Impact, sans-serif; letter-spacing: .06em; color: #F4F7FA; }
+.row p { color: #AEB9C9; }
+.status { font: 600 1.02rem "Barlow Condensed", Impact, sans-serif; letter-spacing: .14em; color: #EAF0F6; }
+.status::before { background: #7F8CA3; }
+.status--live::before { background: #4ADE80; }
