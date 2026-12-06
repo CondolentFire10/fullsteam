@@ -104,15 +104,15 @@
   const TAU = Math.PI * 2;
   const px = (n) => n + 'px';   // real screen px
 
-  /* PHONE-CRASH FIX. The artwork is huge (the engine is 5938 px wide). Building the whole rig
-     at that size and scaling it down with one transform makes phone browsers allocate enormous
-     graphics layers (especially at 3x pixel density) and the tab dies with "A problem repeatedly
-     occurred". So everything is now built at SC (quarter) size and scaled up by k/SC instead.
-     nx() turns native artwork px into rig px. Visually nothing changes. */
-  const SC = 0.25;
-  const nx = (n) => (n * SC) + 'px';
-  // Phones/tablets: fewer simultaneous heavy things (one hero train, one live iframe at a time)
+  /* PHONE-CRASH FIX. The artwork is huge (the engine is 5938 px wide). Scaling a rig that big
+     down with one transform makes phone browsers allocate enormous graphics layers (especially at
+     3x pixel density) and the tab dies with "A problem repeatedly occurred". So on phones/tablets
+     the rig is built at SC = 1/4 size and scaled up by k/SC instead. On desktop SC = 1, which is
+     exactly the original behaviour. nx() turns native artwork px into rig px. */
   const LITE = window.matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+  const SC = LITE ? 0.25 : 1;
+  const nx = (n) => (n * SC) + 'px';
+  document.documentElement.style.setProperty('--sc', SC);   // lets the CSS scale its rig lengths too
 
   function make(tag, cls, css) {
     const e = document.createElement(tag);
@@ -154,7 +154,7 @@
     // chimney mouth in the body art (measured from loco-body.webp) and how many puffs to run
     chimney: { x: 702, y: 150 },   // inside the stack, so puffs start hidden behind it
     puffs: 6,
-    smokeRoom: 1500,                 // extra native px of sky kept above the engine in the carousel
+    smokeRoom: 800,                  // extra native px of sky kept above the engine in the carousel
   };
 
   const GROUND = 2768, WHEEL_R = 236, WHEEL_Y = GROUND - WHEEL_R;
