@@ -1,0 +1,98 @@
+/* Load LAST (after train.css). Contains: hero track alignment fix, steam puffs, ticket-booth station. */
+
+/* ---------- A. HERO TRACK ALIGNMENT ----------
+   Measured from images/landscape.webp (4000 x 1030): rail top is row 997, the last
+   visible gravel row is 1022. If you ever swap the art, update these three numbers. */
+.hero {
+  --art-w: 4000; --art-h: 1030; --art-vis: 1023; --rail: 997;
+  --land-w: max(103vw, 820px);
+  --land-s: calc(var(--land-w) / var(--art-w));
+  padding-bottom: max(240px, calc(var(--land-s) * 665));
+}
+.hero__horizon { height: calc(var(--land-s) * var(--art-vis)); }
+.hero__land { width: var(--land-w); height: calc(var(--land-s) * var(--art-vis)); }
+.hero__land img { left: 0; top: 0; width: var(--land-w); height: calc(var(--land-s) * var(--art-h)); }
+/* wheels sit on the rail top (2 art px sink so they look planted, not hovering) */
+.hero__train { bottom: calc(var(--land-s) * (var(--art-vis) - var(--rail) - 2)); }
+@media (max-width: 640px) { .hero { padding-bottom: max(190px, calc(var(--land-s) * 524)); } }
+
+/* ---------- B. STEAM ----------
+   Sizes are in the locomotive's native pixel space (it is scaled down as a whole). */
+.steam { position: absolute; width: 0; height: 0; pointer-events: none; }
+.puff {
+  position: absolute; left: 0; top: 0; width: 560px; height: 560px; margin: -280px 0 0 -280px;
+  opacity: 0; will-change: transform, opacity;
+  animation: puff var(--dur, 3.8s) cubic-bezier(.25, .55, .35, 1) calc(var(--i) * var(--dur, 3.8s) / -6) infinite;
+}
+.puff svg { display: block; width: 100%; height: 100%; max-width: none; }
+.puff:nth-child(3n) { --drift: 1250px; }
+.puff:nth-child(3n + 1) { --drift: 1700px; }
+@keyframes puff {
+  0%   { transform: translate3d(0, 0, 0) scale(.5); opacity: 0; }
+  10%  { opacity: .96; }
+  60%  { opacity: .8; }
+  100% { transform: translate3d(var(--drift, 1450px), -950px, 0) scale(1.7); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .steam { display: none; } }
+
+/* ---------- C. STATION: platform + ticket booth + timetable ---------- */
+.station {
+  position: relative; overflow: hidden;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 179px, rgba(53, 54, 66, .08) 179px 181px),
+    linear-gradient(180deg, #C5CBD5 0%, #D8DDE4 50%, #CCD2DA 100%);
+}
+/* platform edge: concrete coping + yellow tactile warning strip, directly under the gravel */
+.station__edge { height: 38px; background:
+    linear-gradient(180deg, #9EA7B5 0 13px, #7E8797 13px 16px, transparent 16px),
+    radial-gradient(circle at 8px 8px, rgba(110, 70, 10, .4) 2.4px, transparent 3px) 0 16px / 16px 16px,
+    linear-gradient(180deg, transparent 0 16px, #E7B04A 16px); }
+.station__inner { position: relative; padding-top: 84px; }
+.station__scene {
+  display: grid; grid-template-columns: minmax(280px, 6fr) 7fr; gap: clamp(28px, 5vw, 80px);
+  align-items: end; padding-bottom: 72px;
+}
+.booth__svg { display: block; width: 100%; max-width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 18px 18px rgba(47, 48, 59, .18)); }
+.station__front { height: 30px; background: #353642; border-top: 6px solid #C84B37; }
+
+.timetable { position: relative; justify-self: end; width: 100%; max-width: 660px; padding-bottom: 80px; }
+.timetable::before, .timetable::after {
+  content: ""; position: absolute; bottom: 0; width: 16px; height: 110px; z-index: 0; border-radius: 3px 3px 0 0;
+  background: linear-gradient(90deg, #2A2B35, #4C4F61 45%, #2A2B35);
+}
+.timetable::before { left: 14%; } .timetable::after { right: 14%; }
+.timetable__frame {
+  position: relative; z-index: 1; background: #2F303B; border-radius: 12px; color: #fff;
+  box-shadow: 0 0 0 7px #F1EBDD, 0 0 0 9px #353642, 0 28px 40px -22px rgba(30, 32, 44, .6);
+}
+.timetable__head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px;
+  padding: 14px 34px; border-radius: 12px 12px 0 0; border-bottom: 4px solid #AE3E34;
+  background:
+    radial-gradient(circle at 15px 50%, rgba(255, 255, 255, .55) 2.6px, transparent 3.2px),
+    radial-gradient(circle at calc(100% - 15px) 50%, rgba(255, 255, 255, .55) 2.6px, transparent 3.2px),
+    #C84B37;
+}
+.timetable__head h2 { font: 700 clamp(1.35rem, 2.6vw, 1.8rem)/1 "Barlow Condensed", Impact, sans-serif; letter-spacing: .09em; text-transform: uppercase; }
+.timetable__head p { font: 600 1rem/1 "Barlow Condensed", Impact, sans-serif; letter-spacing: .16em; text-transform: uppercase; opacity: .9; }
+.trow { display: grid; grid-template-columns: 46px 1fr auto; gap: 8px 20px; align-items: center; padding: 20px 28px; border-bottom: 1px solid rgba(241, 235, 221, .14); }
+.trow:last-child { border-bottom: 0; }
+.trow__num { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #F1EBDD; color: #2F303B; font: 700 1.35rem/1 "Barlow Condensed", Impact, sans-serif; }
+.trow h3 { font: 700 1.4rem/1.1 "Barlow Condensed", Impact, sans-serif; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 5px; }
+.trow p { font: 400 .95rem/1.5 var(--font-body); color: #BFC8D6; }
+.trow__when { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font: 600 1rem/1 "Barlow Condensed", Impact, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #F1EBDD; }
+.trow__when::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #8C95A6; }
+.trow__when--live::before { background: #EF4444; animation: pulse 1.8s ease-in-out infinite; }
+
+@media (max-width: 860px) {
+  .station__scene { grid-template-columns: 1fr; align-items: start; gap: 40px; }
+  .booth { justify-self: start; width: min(100%, 380px); }
+  .timetable { justify-self: stretch; max-width: none; }
+}
+@media (max-width: 560px) {
+  .trow { grid-template-columns: 42px 1fr; padding: 18px 18px; }
+  .trow__num { width: 42px; height: 42px; }
+  .trow__when { grid-column: 2; }
+  .timetable__head { padding-inline: 28px; }
+  .station__inner { padding-top: 56px; }
+}
