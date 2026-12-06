@@ -54,6 +54,21 @@
 .embed__frame { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; max-width: none; }
 .car__open { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: 0; padding: 0; cursor: pointer; }
 .stage.at-site .car__open { cursor: zoom-in; }
+/* "Click to view full screen" label that appears over a site when you hover it.
+   (Everything inside the train is scaled down, so these sizes are large on purpose.) */
+.car__hint {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.94);
+  padding: .45em 1.1em; border-radius: 999px; white-space: nowrap;
+  font: 700 150px/1.2 var(--font-head); color: #fff; background: rgba(15, 23, 42, .88);
+  box-shadow: 0 0 0 10px rgba(255, 255, 255, .85);
+  opacity: 0; transition: opacity .2s ease, transform .2s ease; pointer-events: none;
+}
+.car__open:hover .car__hint, .car__open:focus-visible .car__hint { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.car__open:hover::before { content: ""; position: absolute; inset: 0; background: rgba(15, 23, 42, .12); }
+/* touch screens have no hover, so show the hint on the active site */
+@media (hover: none) {
+  .stage.at-site .car__open:not([tabindex="-1"]) .car__hint { opacity: .95; transform: translate(-50%, -50%); }
+}
 .info__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .info__soon { font: 600 .85rem var(--font-mono); color: var(--steel); letter-spacing: .08em; }
 .info__note { font: 600 .85rem var(--font-mono); color: var(--brass-ink); background: var(--brass-bg); border: 1px solid #FCD34D; border-radius: 8px; padding: .6em .9em; }
