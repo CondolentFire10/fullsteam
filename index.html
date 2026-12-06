@@ -6,8 +6,8 @@
   <title>Fullsteam — Custom Web Design &amp; Management</title>
   <meta name="description" content="Fullsteam designs, builds, hosts, and maintains fast, modern custom websites for growing businesses. Zero bloated templates. Zero tech headaches.">
   <meta name="theme-color" content="#38BDF8">
-  <link rel="icon" type="image/png" href="images/logo.png">
-  <link rel="apple-touch-icon" href="images/logo.png">
+  <link rel="icon" type="image/png" href="images/icon.png">
+  <link rel="apple-touch-icon" href="images/icon.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,17 +16,15 @@
   <!-- Scopes the scroll-reveal "hidden" state to JS-enabled browsers only -->
   <script>document.documentElement.classList.add('js');</script>
   <link rel="stylesheet" href="styles.css">
-  <!-- train.css MUST load after styles.css (locomotive rig, freight yard, viewer).
-       If you pasted its contents onto the end of styles.css, delete this line. -->
+  <!-- train.css MUST load after styles.css (locomotive rig, freight yard, viewer). -->
   <link rel="stylesheet" href="train.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <!-- Shared SVG symbols (logo + cloud). Rendered once, referenced with <use>. -->
+  <!-- Shared SVG symbol (cloud). Rendered once, referenced with <use>. -->
   <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <!-- Soft cloud (filled via CSS) -->
     <symbol id="cloud" viewBox="0 0 200 80">
       <circle cx="58" cy="46" r="22"/><circle cx="88" cy="34" r="28"/>
       <circle cx="126" cy="42" r="24"/><circle cx="154" cy="52" r="18"/>
@@ -34,13 +32,11 @@
     </symbol>
   </svg>
 
-  <!-- =====================================================================
-       HEADER
-       ===================================================================== -->
+  <!-- HEADER -->
   <header class="site-header" id="site-header">
     <div class="wrap header__inner">
       <a class="brand" href="#top" aria-label="Fullsteam — back to top">
-        <img class="brand__mark" src="images/logo.png" alt="" height="32">
+        <img class="brand__mark" src="images/icon.png" alt="" height="32">
         <span class="brand__word">FULLSTEAM</span>
       </a>
       <nav class="nav" aria-label="Primary">
@@ -53,9 +49,7 @@
 
   <main id="main">
 
-    <!-- =================================================================
-         SECTION 1 — DAYLIGHT SKY HERO
-         ================================================================= -->
+    <!-- SECTION 1 — HERO -->
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero__clouds" aria-hidden="true">
         <svg class="cloud cloud--1" viewBox="0 0 200 80"><use href="#cloud"/></svg>
@@ -75,7 +69,7 @@
         </div>
       </div>
 
-      <!-- Distant ridge + rail. script.js builds the train into #hero-train. -->
+      <!-- Distant ridge + track. script.js builds the trains into #hero-train and #hero-train-2. -->
       <div class="hero__horizon" aria-hidden="true">
         <svg class="hills" viewBox="0 0 1440 160" preserveAspectRatio="none" focusable="false">
           <path d="M0 90 C160 40 300 70 460 56 C640 40 760 96 960 70 C1140 46 1280 66 1440 40 L1440 160 L0 160Z" fill="#CFE8F6" opacity=".85"/>
@@ -88,65 +82,43 @@
       </div>
     </section>
 
-    <!-- =================================================================
-         SECTION 2 — STATION PLATFORM & DEPARTURE BOARD ("The Setup")
-         ================================================================= -->
-    <section class="platform" id="how-it-works" aria-labelledby="board-title">
-      <div class="platform__canopy" aria-hidden="true"></div>
-
-      <div class="wrap platform__inner">
-        <div class="board reveal">
-          <div class="board__face">
-            <div class="board__bar">
-              <h2 class="board__title" id="board-title">SERVICE SCHEDULE · HOW WE WORK</h2>
-              <div class="board__meta">
-                <span class="board__plat">PLATFORM 1</span>
-                <time class="board__clock" id="board-clock" datetime="">--:--</time>
-              </div>
-            </div>
-
-            <div class="board__cols" aria-hidden="true">
-              <span>TRACK</span><span>SERVICE</span><span>STATUS</span>
-            </div>
-
-            <ol class="board__rows">
-              <li class="row">
-                <span class="badge">TRACK 01</span>
-                <div class="row__body">
-                  <h3>CUSTOM BUILD FROM SCRATCH</h3>
-                  <p>Every site is hand-coded for speed, mobile responsiveness, and clean SEO—no slow, bloated page builders.</p>
-                </div>
-                <span class="status status--live">NOW BOARDING</span>
-              </li>
-              <li class="row">
-                <span class="badge">TRACK 02</span>
-                <div class="row__body">
-                  <h3>FAST TURNAROUND &amp; REVIEW</h3>
-                  <p>You see progress quickly, request revisions directly, and launch with zero technical friction.</p>
-                </div>
-                <span class="status">ON TIME</span>
-              </li>
-              <li class="row">
-                <span class="badge">TRACK 03</span>
-                <div class="row__body">
-                  <h3>FULL ONGOING MANAGEMENT</h3>
-                  <p>Hosting, SSL security, uptime monitoring, and content updates are all handled for you every month.</p>
-                </div>
-                <span class="status">EVERY MONTH</span>
-              </li>
-            </ol>
-          </div>
+    <!-- SECTION 2 — HOW IT WORKS -->
+    <section class="process" id="how-it-works" aria-labelledby="process-title">
+      <div class="wrap process__inner">
+        <div class="process__head reveal">
+          <p class="eyebrow">How it works</p>
+          <h2 class="section-title" id="process-title">You get a website. We keep it running.</h2>
         </div>
-      </div>
 
-      <div class="platform__edge" aria-hidden="true"></div>
+        <ol class="process__list reveal">
+          <li>
+            <span class="process__n" aria-hidden="true">1</span>
+            <div>
+              <h3>Built by hand, from scratch</h3>
+              <p>No page builders and no templates. Every site is coded to load fast, work on phones, and get found on search.</p>
+            </div>
+          </li>
+          <li>
+            <span class="process__n" aria-hidden="true">2</span>
+            <div>
+              <h3>You see it early and often</h3>
+              <p>Check progress as it comes together, ask for changes directly, and launch without touching any technical settings.</p>
+            </div>
+          </li>
+          <li>
+            <span class="process__n" aria-hidden="true">3</span>
+            <div>
+              <h3>We run it after launch</h3>
+              <p>Hosting, SSL, uptime monitoring, and content updates are handled every month, so you never have to think about them.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
     </section>
 
-    <!-- =================================================================
-         SECTION 3 — MAINLINE TRACK & INTERACTIVE TRAIN PORTFOLIO
-         script.js builds the whole train into #consist, fills #mountains
-         with your background image, and writes the detail cards into #info.
-         ================================================================= -->
+    <!-- SECTION 3 — TRAIN PORTFOLIO
+         script.js builds the train into #consist, fills #mountains,
+         and writes the detail cards into #info. -->
     <section class="line" id="our-work" aria-labelledby="work-title">
       <div class="wrap line__head reveal">
         <p class="eyebrow eyebrow--center">Our Work</p>
@@ -160,13 +132,9 @@
           <svg class="cloud cloud--s2" viewBox="0 0 200 80"><use href="#cloud"/></svg>
         </div>
 
-        <!-- Scrolling background (image set from IMAGES.background in script.js) -->
         <div class="mountains" id="mountains" aria-hidden="true"></div>
-
-        <!-- The locomotive and every freight car -->
         <div class="consist" id="consist"></div>
 
-        <!-- Rails, crossties and gravel ballast -->
         <div class="track" aria-hidden="true">
           <div class="track__ballast"></div>
           <div class="track__ties"></div>
@@ -174,30 +142,30 @@
         </div>
       </div>
 
-      <!-- Carousel controls -->
-      <div class="wrap controls">
-        <button class="btn btn--ghost" id="prev" type="button" aria-controls="stage"><span aria-hidden="true">←</span> Previous</button>
+      <div class="wrap deck-wrap">
+        <div class="deck">
+          <div class="deck__bar">
+            <button class="deck__btn" id="prev" type="button" aria-controls="stage"><span aria-hidden="true">←</span> Previous</button>
 
-        <div class="indicator">
-          <p class="counter" aria-hidden="true"><b id="counter-current">00</b> / 04</p>
-          <div class="pills" role="group" aria-label="Choose a project">
-            <button class="pill" type="button" data-go="0" aria-label="Show project 1: Assetto Corsa Accelerator"></button>
-            <button class="pill" type="button" data-go="1" aria-label="Show project 2: Chad’s Custom Fishing Rods"></button>
-            <button class="pill" type="button" data-go="2" aria-label="Show project 3: CPB Website"></button>
-            <button class="pill" type="button" data-go="3" aria-label="Show project 4: Personal Engineering and Design Portfolio"></button>
+            <div class="indicator">
+              <p class="counter" aria-hidden="true"><b id="counter-current">00</b> / 04</p>
+              <div class="pills" role="group" aria-label="Choose a project">
+                <button class="pill" type="button" data-go="0" aria-label="Show project 1: Assetto Corsa Accelerator"></button>
+                <button class="pill" type="button" data-go="1" aria-label="Show project 2: The Rod Shack"></button>
+                <button class="pill" type="button" data-go="2" aria-label="Show project 3: CPB Website"></button>
+                <button class="pill" type="button" data-go="3" aria-label="Show project 4: Personal Engineering and Design Portfolio"></button>
+              </div>
+            </div>
+
+            <button class="deck__btn deck__btn--next" id="next" type="button" aria-controls="stage">Next <span aria-hidden="true">→</span></button>
           </div>
+
+          <div id="info" aria-live="polite"></div>
         </div>
-
-        <button class="btn btn--next" id="next" type="button" aria-controls="stage">Next Train <span aria-hidden="true">→</span></button>
       </div>
-
-      <!-- Detail cards are created by script.js from the PROJECTS list -->
-      <div class="wrap info-wrap" id="info" aria-live="polite"></div>
     </section>
 
-    <!-- =================================================================
-         SECTION 4 — SUNLIT TERMINAL: REQUEST A QUOTE
-         ================================================================= -->
+    <!-- SECTION 4 — REQUEST A QUOTE -->
     <section class="quote" id="quote" aria-labelledby="quote-title">
       <div class="wrap quote__inner">
         <div class="quote__head reveal">
@@ -207,12 +175,7 @@
         </div>
 
         <div class="quote__card reveal">
-          <!--
-            FORM WIRING:
-            Set FORM_CONFIG.endpoint in script.js to your Formspree URL
-            (https://formspree.io/f/xxxxxxx) or Web3Forms URL
-            (https://api.web3forms.com/submit + access_key in extraFields).
-          -->
+          <!-- FORM WIRING: set FORM_CONFIG.endpoint in script.js (Formspree or Web3Forms). -->
           <form id="quote-form" class="quote__form" novalidate>
             <div class="form__grid">
               <div class="field">
@@ -250,7 +213,7 @@
                 <textarea id="f-notes" name="notes" rows="4" placeholder="What does your business do? What would a great new site help you achieve?"></textarea>
               </div>
 
-              <!-- Honeypot: real people never see or fill this (Formspree reads _gotcha) -->
+              <!-- Honeypot -->
               <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
             </div>
 
@@ -280,8 +243,7 @@
     </div>
   </footer>
 
-  <!-- Full-screen site viewer. Must stay OUTSIDE header/main/footer
-       (script.js makes those inert while it is open). -->
+  <!-- Full-screen site viewer. Must stay OUTSIDE header/main/footer. -->
   <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Project preview" hidden>
     <div class="viewer__bar">
       <button class="btn btn--ink btn--sm" id="viewer-back" type="button"><span aria-hidden="true">←</span> Back to the train</button>
