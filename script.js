@@ -147,26 +147,29 @@
   /* Car art is drawn at RS (3.125 native px per art px), the same scale as the
      rods. For every car we measured, in art pixels:
        ref     bottom edge of the wheel trucks
-       trucks  x of the centre of each truck (a pair of wheels goes under each)
+       body    x range of the car body; wheel sets are placed relative to it
      The wheel centre sits 30 art px below the truck bottom, so the car is
      lowered until its wheels touch the ground line for every car type. */
   const GROUND = 2768, WHEEL_R = 236, WHEEL_Y = GROUND - WHEEL_R;
+  // body = x range of the car body (between the buffers). Wheel sets sit BOGIE_INSET of the way in
+  // from each end of the body, so they are under the middle of the car, not under the ladders and steps.
+  const BOGIE_INSET = 0.21;
   const CAR_DEFS = {
-    tender:    { image: IMAGES.tender,    w: 1429, h: 655, ref: 653, trucks: [179, 1235.5] },
-    log:       { image: IMAGES.log,       w: 1827, h: 389, ref: 387, trucks: [197, 1633.5] },
-    empty:     { image: IMAGES.empty,     w: 1827, h: 361, ref: 359, trucks: [197, 1633.5] },
-    passenger: { image: IMAGES.passenger, w: 1995, h: 686, ref: 644, trucks: [195, 1802] },
-    caboose:   { image: IMAGES.caboose,   w: 1822, h: 926, ref: 920, trucks: [176, 1640] },
+    tender:    { image: IMAGES.tender,    w: 1429, h: 655, ref: 653, body: [125, 1283] },
+    log:       { image: IMAGES.log,       w: 1827, h: 389, ref: 387, body: [115, 1703] },
+    empty:     { image: IMAGES.empty,     w: 1827, h: 361, ref: 359, body: [115, 1701] },
+    passenger: { image: IMAGES.passenger, w: 1995, h: 686, ref: 644, body: [97, 1732] },
+    caboose:   { image: IMAGES.caboose,   w: 1822, h: 926, ref: 920, body: [257, 1574] },
     // the portfolio car; `panel` is where the live site shows (art px)
-    webcar:    { image: IMAGES.webcar,    w: 1822, h: 732, ref: 730, trucks: [192, 1628.5],
-                 panel: { x: 130, y: 95, w: 1560, h: 515 } },
+    webcar:    { image: IMAGES.webcar,    w: 1822, h: 732, ref: 730, body: [110, 1696],
+                 panel: { x: 323, y: 95, w: 1160, h: 515 } },
   };
   const CARS = {};
   Object.entries(CAR_DEFS).forEach(([kind, d]) => {
     CARS[kind] = {
       image: d.image, w: d.w * RS, h: d.h * RS,
       dy: GROUND - (d.ref + 30) * RS - WHEEL_R,        // image top so the wheels land on the ground
-      bogieX: d.trucks.map((x) => x * RS), wheelGap: 500, wheelR: WHEEL_R, wheelY: WHEEL_Y,
+      bogieX: [d.body[0] + BOGIE_INSET * (d.body[1] - d.body[0]), d.body[1] - BOGIE_INSET * (d.body[1] - d.body[0])].map((x) => x * RS), wheelGap: 500, wheelR: WHEEL_R, wheelY: WHEEL_Y,
       panel: d.panel ? { x: d.panel.x * RS, y: 0, w: d.panel.w * RS, h: d.panel.h * RS, ay: d.panel.y } : null,
     };
     if (CARS[kind].panel) CARS[kind].panel.y = CARS[kind].dy + d.panel.y * RS;
@@ -548,6 +551,7 @@
 
     /* -- live embeds / click targets on the portfolio cars -- */
     const PREVIEW_W = 1280;
+    const PREVIEW_CLIP = 40;
     const previewScale = CARS.webcar.panel.w / PREVIEW_W;
     const previewH = CARS.webcar.panel.h / previewScale;
     let embedsLoaded = false;
@@ -563,8 +567,9 @@
       frame.tabIndex = -1;
       frame.setAttribute('aria-hidden', 'true');
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
-      frame.style.width = px(PREVIEW_W);
-      frame.style.height = px(previewH);
+      frame.setAttribute('scrolling', 'no');                   // no scrollbar in the preview
+      frame.style.width = px(PREVIEW_W + PREVIEW_CLIP);          // extra width is clipped off the right edge,
+      frame.style.height = px(previewH);                         // which hides any scrollbar that still shows
       frame.style.transform = `scale(${previewScale})`;
       wrap.appendChild(frame);
       panel.appendChild(wrap);
