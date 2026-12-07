@@ -98,3 +98,18 @@
 .viewer__shot[hidden] { display: none; }
 .viewer__shot img { display: block; max-width: 100%; max-height: calc(100vh - 84px); max-height: calc(100dvh - 84px); width: auto; height: auto; object-fit: contain; border-radius: 10px; box-shadow: 0 20px 60px -20px rgba(0, 0, 0, .7); }
 @media (max-width: 640px) { .viewer__bar { flex-wrap: wrap; right: 14px; } }
+
+/* ---------- E. HERO TYPE: streamlined, geometric sans on the sky, plain ink, no highlight ---------- */
+.hero h1 {
+  font-family: var(--font-head);               /* Plus Jakarta Sans */
+  font-weight: 800; font-size: clamp(2.5rem, 5.8vw, 4.6rem);
+  line-height: 1.02; letter-spacing: -.045em;
+  color: #0F172A; text-shadow: none; text-wrap: balance;
+  max-width: 14em; margin-bottom: 22px;
+}
+.hero .lede {
+  font-family: var(--font-head); font-weight: 500;
+  font-size: clamp(1.1rem, 1.7vw, 1.3rem); line-height: 1.55; letter-spacing: -.01em;
+  color: #1E293B; max-width: 46ch;
+}
+.hero .link-arrow { font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; }
