@@ -155,8 +155,8 @@
     firstCarX: 5938 - 50,
     // chimney mouth in the body art (measured from loco-body.webp) and how many puffs to run
     chimney: { x: 702, y: 150 },   // inside the stack, so puffs start hidden behind it
-    puffs: 6,
-    smokeRoom: 850,                  // extra native px of sky kept above the engine in the carousel
+    puffs: 10,
+    smokeRoom: 900,                  // extra native px of sky kept above the engine in the carousel
   };
 
   const GROUND = 2768, WHEEL_R = 236, WHEEL_Y = GROUND - WHEEL_R;
@@ -187,12 +187,13 @@
      (shifted down) with a lighter top, no outline. Animated in fullsteam-update.css. */
   const PUFF_SVG =
     '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
-    '<g fill="#C9D5E3"><circle cx="30" cy="68" r="24"/><circle cx="56" cy="52" r="30"/><circle cx="78" cy="70" r="21"/><circle cx="50" cy="76" r="22"/></g>' +
-    '<g fill="#F7FAFD"><circle cx="30" cy="62" r="24"/><circle cx="56" cy="46" r="30"/><circle cx="78" cy="64" r="21"/><circle cx="50" cy="70" r="22"/></g>' +
+    '<g fill="#DCE6F1"><circle cx="30" cy="66" r="24"/><circle cx="56" cy="50" r="30"/><circle cx="78" cy="68" r="21"/><circle cx="50" cy="74" r="22"/></g>' +
+    '<g fill="#FBFDFF"><circle cx="30" cy="62" r="24"/><circle cx="56" cy="46" r="30"/><circle cx="78" cy="64" r="21"/><circle cx="50" cy="70" r="22"/></g>' +
     '</svg>';
 
   function buildSteam() {
     const steam = make('div', 'steam', { left: nx(RIG.chimney.x), top: nx(RIG.chimney.y) });
+    steam.style.setProperty('--n', RIG.puffs);
     for (let i = 0; i < RIG.puffs; i++) {
       const p = make('div', 'puff');
       p.style.setProperty('--i', i);
